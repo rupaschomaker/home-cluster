@@ -109,3 +109,9 @@ spec:
             # renovate: depName="Node Exporter Full"
             id: 1860
             revision: 46
+        proxmox:
+          enabled: true
+          marketplace:
+            # renovate: depName="Proxmox via Prometheus"
+            id: 10347
+            revision: 5
