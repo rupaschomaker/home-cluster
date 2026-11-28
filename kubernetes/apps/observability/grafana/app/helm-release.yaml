@@ -126,3 +126,9 @@ spec:
             - name: "$${datasource}"
               value: prometheus
           url: https://raw.githubusercontent.com/donaldgifford/zfs_exporter/main/contrib/grafana/data/zfs-combined.json
+        zfs-iostat:
+          enabled: true
+          datasource:
+            - name: "$${DS_PROMETHEUS}"
+              value: prometheus
+          url: https://raw.githubusercontent.com/cdf-eagles/zpool-status-exporter/main/examples/grafana-dashboard.json

@@ -29,6 +29,20 @@ spec:
 apiVersion: monitoring.coreos.com/v1alpha1
 kind: ScrapeConfig
 metadata:
+  name: pve-zpool-status-exporter
+  namespace: kube-prometheus-stack
+spec:
+  metricsPath: /metrics
+  staticConfigs:
+    - labels:
+        cluster: pve
+        service: zpool-status-exporter
+      targets:
+        - pve.rupa.com:10058
+---
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
   name: pve-exporter
   namespace: kube-prometheus-stack
 spec:
