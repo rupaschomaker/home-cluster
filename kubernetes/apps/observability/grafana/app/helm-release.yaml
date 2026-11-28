@@ -111,6 +111,9 @@ spec:
             revision: 46
         proxmox:
           enabled: true
+          datasource:
+            - name: "$${DS_PROMETHEUS}"
+              value: Prometheus
           marketplace:
             # renovate: depName="Proxmox via Prometheus"
             id: 10347

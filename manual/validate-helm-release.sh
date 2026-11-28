@@ -316,6 +316,14 @@ def substitute(value):
     if isinstance(value, list):
         return [substitute(item) for item in value]
     if isinstance(value, str):
+        escaped = re.sub(
+            r"\$\$\{([^}]+)\}",
+            lambda match: (
+                f"__CLUSTERTOOL_ESCAPED_SUBSTITUTION_START__"
+                f"{match.group(1)}__END__"
+            ),
+            value,
+        )
         match = placeholder.fullmatch(value)
         if match:
             name = match.group(1)
@@ -331,7 +339,12 @@ def substitute(value):
                 return match.group(0)
             return str(substitutions[name])
 
-        return re.sub(r"\$\{([^}]+)\}", replace, value)
+        substituted = re.sub(r"\$\{([^}]+)\}", replace, escaped)
+        return re.sub(
+            r"__CLUSTERTOOL_ESCAPED_SUBSTITUTION_START__(.*?)__END__",
+            r"${\1}",
+            substituted,
+        )
     return value
 
 
