@@ -72,7 +72,7 @@ spec:
                 GF_SECURITY_ADMIN_USER: admin
                 GF_AUTH_ANONYMOUS_ENABLED: true
                 GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
-                GF_AUTH_DISABLE_LOGIN_FORM: true
+                GF_AUTH_DISABLE_LOGIN_FORM: false
                 GF_SERVER_ROOT_URL: https://grafana.${DOMAIN_0}
                 GF_DATABASE_TYPE: postgres
                 GF_DATABASE_NAME: grafana
