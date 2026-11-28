@@ -59,6 +59,16 @@ spec:
         type: pvc
         storageClass: longhorn
         size: 10Gi
+        volsync:
+          - name: data
+            type: restic
+            credentials: grafana-backups
+            dest:
+              enabled: true
+            src:
+              enabled: true
+              trigger:
+                schedule: 00 1 * * *
     secret:
       env-secrets:
         data:
