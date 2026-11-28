@@ -123,4 +123,6 @@ spec:
           datasource:
             - name: "$${DS_PROMETHEUS}"
               value: prometheus
+            - name: "$${datasource}"
+              value: prometheus
           url: https://raw.githubusercontent.com/donaldgifford/zfs_exporter/main/contrib/grafana/data/zfs-combined.json
