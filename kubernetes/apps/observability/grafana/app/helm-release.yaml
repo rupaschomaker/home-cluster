@@ -89,23 +89,6 @@ spec:
             credentials: grafana-backups
           monitoring:
             enablePodMonitor: true
-    configmap:
-      datasource-prometheus:
-        enabled: true
-        labels:
-          grafana_datasource: "1"
-        data:
-          datasource-prometheus.yaml: |-
-            apiVersion: 1
-            datasources:
-              - name: Prometheus
-                type: prometheus
-                uid: prometheus
-                url: http://kube-prometheus-stack-prometheus.kube-prometheus-stack.svc.cluster.local:9090
-                access: proxy
-                isDefault: true
-                jsonData:
-                  httpMethod: POST
     dashboards:
       grafana:
         cert-manager:
