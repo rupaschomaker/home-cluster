@@ -29,6 +29,15 @@ spec:
   uninstall:
     keepHistory: false
   values:
+    credentials:
+      grafana-backups:
+        type: s3
+        url: ${VOLSYNC_S3_URL}
+        bucket: ${VOLSYNC_S3_BUCKET}
+        accessKey: ${VOLSYNC_S3_ACCESSKEY}
+        secretKey: ${VOLSYNC_S3_SECRETKEY}
+        encrKey: ${VOLSYNC_ENC_KEY}
+        path: grafana
     resources:
       requests:
         cpu: 50m
@@ -75,6 +84,9 @@ spec:
           cluster:
             singleNode: true
             instances: 1
+          backups:
+            enabled: true
+            credentials: grafana-backups
           monitoring:
             enablePodMonitor: true
     configmap:
