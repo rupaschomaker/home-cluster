@@ -118,3 +118,9 @@ spec:
             # renovate: depName="Proxmox via Prometheus"
             id: 10347
             revision: 5
+        zfs:
+          enabled: true
+          datasource:
+            - name: "$${DS_PROMETHEUS}"
+              value: prometheus
+          url: https://raw.githubusercontent.com/donaldgifford/zfs_exporter/main/contrib/grafana/data/zfs-combined.json
