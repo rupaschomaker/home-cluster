@@ -3,5 +3,6 @@ kind: Kustomization
 resources:
   - helm-release.yaml
   - http-route.yaml
+  - ../jobs
   - namespace.yaml
   - volumeSnapshotClass.yaml
