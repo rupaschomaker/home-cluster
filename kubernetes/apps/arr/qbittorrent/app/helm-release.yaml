@@ -124,9 +124,7 @@ spec:
                 - /bin/sh
                 - -c
                 - |
-                  if [ ! -f /config/config.yml ]; then
-                    cp /qbit-manage-config/config.yml /config/config.yml
-                  fi
+                  cp /qbit-manage-config/config.yml /config/config.yml
                   exec /sbin/tini -s /app/entrypoint.sh python3 qbit_manage.py
               env:
                 QBT_SCHEDULE: "15"
