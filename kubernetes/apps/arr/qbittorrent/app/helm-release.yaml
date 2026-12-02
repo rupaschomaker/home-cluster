@@ -89,12 +89,19 @@ spec:
               myanonamouse:
                 tag: MyAnonAmouse
             share_limits:
-              myanonamouse:
+              myanonamouse-category:
+                priority: 1
+                categories:
+                  - NaM-Seeding
+                max_ratio: -1
+                max_seeding_time: -1
+                cleanup: false
+                resume_torrent_after_change: true
+                share_limit_action: Default
+              myanonamouse-tag:
                 priority: 1
                 include_all_tags:
                   - MyAnonAmouse
-                categories:
-                  - NaM-Seeding
                 max_ratio: -1
                 max_seeding_time: -1
                 cleanup: false
