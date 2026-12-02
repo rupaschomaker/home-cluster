@@ -99,7 +99,7 @@ spec:
                 cleanup: false
                 resume_torrent_after_change: true
                 share_limit_action: Default
-              myanonamouse-tag:
+              myanonamouse:
                 priority: 1
                 include_all_tags:
                   - MyAnonAmouse
