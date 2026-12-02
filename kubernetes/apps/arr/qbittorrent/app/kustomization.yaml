@@ -10,3 +10,4 @@ configMapGenerator:
       - category-mover.py
 generatorOptions:
   disableNameSuffixHash: true
+  - __pycache__

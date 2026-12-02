@@ -10,7 +10,7 @@ API_KEY = os.environ["API_QBIT"]
 
 SOURCE_CATEGORY = "chaptarr-done"
 TARGET_CATEGORY = "NaM-Seeding"
-REQUIRED_TAG = "MyAnonAmouse"
+REQUIRED_TAG = "MaM"
 
 logging.basicConfig(
     level=logging.INFO,
