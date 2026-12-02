@@ -9,7 +9,7 @@ API_URL = os.environ["QBIT_URL"].rstrip("/") + "/api/v2"
 API_KEY = os.environ["API_QBIT"]
 
 SOURCE_CATEGORY = "chaptarr-done"
-TARGET_CATEGORY = "NaM-Seeding"
+TARGET_CATEGORY = "MaM"
 REQUIRED_TAG = "MaM"
 
 logging.basicConfig(

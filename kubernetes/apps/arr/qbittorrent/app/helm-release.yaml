@@ -93,7 +93,7 @@ spec:
               myanonamouse-category:
                 priority: 2
                 categories:
-                  - NaM-Seeding
+                  - MaM
                 max_ratio: -1
                 max_seeding_time: -1
                 cleanup: false
