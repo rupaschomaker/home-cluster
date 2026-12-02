@@ -90,7 +90,7 @@ spec:
                 tag: MyAnonAmouse
             share_limits:
               myanonamouse-category:
-                priority: 1
+                priority: 2
                 categories:
                   - NaM-Seeding
                 max_ratio: -1
@@ -108,7 +108,7 @@ spec:
                 resume_torrent_after_change: true
                 share_limit_action: Default
               standard-completed:
-                priority: 2
+                priority: 3
                 categories:
                   - chaptarr-done
                 exclude_any_tags:
