@@ -9,3 +9,5 @@ age.agekey
 # Kubernetes
 kubeconfig
 talosconfig
+# Python
+__pycache__/
