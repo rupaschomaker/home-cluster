@@ -97,6 +97,10 @@ spec:
           backups:
             enabled: true
             credentials: s3creds
+            scheduledBackups:
+              - name: daily-backup
+                # 03:26 America/Chicago (09:26 UTC during CST)
+                schedule: "0 26 9 * * *"
           # To restore from Backblaze, replace the backups block above with:
           # mode: recovery
           # recovery:
