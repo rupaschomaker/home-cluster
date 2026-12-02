@@ -83,6 +83,7 @@ spec:
               host: "http://127.0.0.1:10095"
             settings:
               disable_qbt_default_share_limits: true
+              share_limits_suffix_tag: shlim
             directory:
               root_dir: /media/downloads/torrents
             tracker:
