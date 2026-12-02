@@ -4,6 +4,8 @@ metadata:
   name: bitmagnet
   namespace: flux-system
 spec:
+  dependsOn:
+    - name: plugin-barman-cloud
   interval: 1h
   retryInterval: 10m
   timeout: 10m
