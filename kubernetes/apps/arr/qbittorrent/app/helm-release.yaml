@@ -82,7 +82,7 @@ spec:
             qbt:
               host: "http://127.0.0.1:10095"
             settings:
-              disable_qbt_default_share_limits: false
+              disable_qbt_default_share_limits: true
             directory:
               root_dir: /media/downloads/torrents
             tracker:
@@ -97,8 +97,18 @@ spec:
                   - NaM-Seeding
                 max_ratio: -1
                 max_seeding_time: -1
-                min_seeding_time: 75h
                 cleanup: false
+                resume_torrent_after_change: true
+                share_limit_action: Default
+              standard-completed:
+                priority: 2
+                categories:
+                  - chaptarr-done
+                exclude_any_tags:
+                  - MyAnonAmouse
+                max_ratio: 1.0
+                max_seeding_time: 24h
+                cleanup: true
                 resume_torrent_after_change: true
                 share_limit_action: Stop
             recyclebin:
@@ -124,7 +134,7 @@ spec:
                 QBT_DRY_RUN: "false"
                 QBT_TAG_UPDATE: "true"
                 QBT_SHARE_LIMITS: "true"
-                QBT_SKIP_CLEANUP: "true"
+                QBT_SKIP_CLEANUP: "false"
                 QBT_WEB_SERVER: "true"
               probes:
                 startup:
@@ -186,6 +196,30 @@ spec:
                   path: /health
                   httpHeaders:
                     Host: mousehole.${DOMAIN_0}
+      category-mover:
+        enabled: true
+        type: CronJob
+        schedule: "*/5 * * * *"
+        podSpec:
+          restartPolicy: OnFailure
+          containers:
+            category-mover:
+              enabled: true
+              primary: true
+              imageSelector: qbitManageImage
+              env:
+                QBIT_URL: "http://qbittorrent:10095"
+                API_QBIT: ${API_QBIT}
+              probes:
+                startup:
+                  enabled: false
+                readiness:
+                  enabled: false
+                liveness:
+                  enabled: false
+              command:
+                - python3
+                - /config/category-mover.py
     service:
       qbit-manage:
         enabled: true
@@ -277,6 +311,16 @@ spec:
         secretKey: ${VOLSYNC_S3_SECRETKEY}
         encrKey: ${VOLSYNC_ENC_KEY}
     persistence:
+      category-mover:
+        enabled: true
+        type: configmap
+        objectName: qbittorrent-category-mover
+        expandObjectName: false
+        mountPath: /config
+        readOnly: true
+        targetSelector:
+          category-mover:
+            category-mover: {}
       qbit-manage-config:
         enabled: true
         type: configmap
