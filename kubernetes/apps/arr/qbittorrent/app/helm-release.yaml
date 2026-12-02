@@ -83,14 +83,14 @@ spec:
               host: "http://127.0.0.1:10095"
             settings:
               disable_qbt_default_share_limits: true
-              share_limits_suffix_tag: shlim
+              share_limits_suffix_tag: "~sl"
             directory:
               root_dir: /media/downloads/torrents
             tracker:
               myanonamouse:
                 tag: MaM
             share_limits:
-              myanonamouse-category:
+              MaM-category:
                 priority: 2
                 categories:
                   - MaM
@@ -99,7 +99,7 @@ spec:
                 cleanup: false
                 resume_torrent_after_change: true
                 share_limit_action: Default
-              myanonamouse:
+              MaM:
                 priority: 1
                 include_all_tags:
                   - MaM
