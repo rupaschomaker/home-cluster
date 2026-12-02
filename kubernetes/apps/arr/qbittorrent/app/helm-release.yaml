@@ -108,7 +108,7 @@ spec:
                 cleanup: false
                 resume_torrent_after_change: true
                 share_limit_action: Default
-              std-completed:
+              done:
                 priority: 3
                 categories:
                   - chaptarr-done
