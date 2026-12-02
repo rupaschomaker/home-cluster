@@ -4,6 +4,8 @@
     "config:recommended",
     "github>trueforge-org/renovate-config"
   ],
+  "timezone": "America/Chicago",
+  "automergeSchedule": ["* 2-4 * * *"],
   "customManagers": [
     {
       "customType": "regex",
