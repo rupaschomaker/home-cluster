@@ -3,5 +3,4 @@ kind: Kustomization
 resources:
   - helm-release.yaml
   - http-route.yaml
-  - dns-service.yaml
   - namespace.yaml

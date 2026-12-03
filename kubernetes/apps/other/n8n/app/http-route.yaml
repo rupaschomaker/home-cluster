@@ -6,7 +6,8 @@ metadata:
   annotations:
     cert-manager.io/cluster-issuer: ${CERT_ISSUER}
     cert-manager.io/private-key-rotation-policy: Always
-    external-dns.alpha.kubernetes.io/controller: ignore
+    # DNS is manually managed in Cloudflare as a CNAME, like jellyfin.rupa.com.
+    external-dns.kubernetes.io/controller: ignore
 spec:
   parentRefs:
     - name: envoy-external
