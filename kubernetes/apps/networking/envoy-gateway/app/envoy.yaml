@@ -142,6 +142,8 @@ spec:
     xForwardedFor:
       trustedCIDRs:
         - ${PODNET}
+  path:
+    disableMergeSlashes: true
   http2:
     onInvalidMessage: TerminateStream
   http3: {}
