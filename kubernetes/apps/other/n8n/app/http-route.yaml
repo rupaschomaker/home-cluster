@@ -18,6 +18,102 @@ spec:
   rules:
     - matches:
         - path:
+            type: Exact
+            value: /webhook/audiobookbay-scifi-thriller
+          method: GET
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: FullPath
+              replaceFullPath: /webhook/f-audiobookbay-scifi-thriller
+            statusCode: 308
+    - matches:
+        - path:
+            type: Exact
+            value: /webhook/theverge
+          method: GET
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: FullPath
+              replaceFullPath: /webhook/f-theverge
+            statusCode: 308
+    - matches:
+        - path:
+            type: Exact
+            value: /webhook/wccftech
+          method: GET
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: FullPath
+              replaceFullPath: /webhook/f-wccftech
+            statusCode: 308
+    - matches:
+        - path:
+            type: Exact
+            value: /webhook/theregister
+          method: GET
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: FullPath
+              replaceFullPath: /webhook/f-theregister
+            statusCode: 308
+    - matches:
+        - path:
+            type: Exact
+            value: /webhook/bleepingcomputer
+          method: GET
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: FullPath
+              replaceFullPath: /webhook/f-bleepingcomputer
+            statusCode: 308
+    - matches:
+        - path:
+            type: Exact
+            value: /webhook/9to5google
+          method: GET
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: FullPath
+              replaceFullPath: /webhook/f-9to5google
+            statusCode: 308
+    - matches:
+        - path:
+            type: Exact
+            value: /webhook/boingboing
+          method: GET
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: FullPath
+              replaceFullPath: /webhook/f-boingboing
+            statusCode: 308
+    - matches:
+        - path:
+            type: RegularExpression
+            value: "^/webhook/myanonymouse-[^/]+$"
+          method: GET
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: FullPath
+              replaceFullPath: /webhook/f-myanonymouse
+            statusCode: 308
+    - matches:
+        - path:
             type: RegularExpression
             value: "^/webhook/f-[^/]+$"
           method: GET
