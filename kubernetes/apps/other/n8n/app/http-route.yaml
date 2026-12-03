@@ -35,7 +35,7 @@ spec:
     - matches:
         - path:
             type: Exact
-            value: /webhook/myanonymouse-7dsllkjmz0bbwdf4
+            value: /webhook/${MYANONYMOUSE_PATH}
           method: GET
       backendRefs:
         - name: n8n
