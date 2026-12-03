@@ -6,9 +6,7 @@ metadata:
   annotations:
     cert-manager.io/cluster-issuer: ${CERT_ISSUER}
     cert-manager.io/private-key-rotation-policy: Always
-    external-dns.alpha.kubernetes.io/hostname: feeds.${DOMAIN_0}
-    external-dns.alpha.kubernetes.io/target: services.${DOMAIN_0}
-    external-dns.kubernetes.io/target: services.${DOMAIN_0}
+    external-dns.alpha.kubernetes.io/controller: ignore
 spec:
   parentRefs:
     - name: envoy-external

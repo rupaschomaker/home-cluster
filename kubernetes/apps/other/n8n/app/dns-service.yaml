@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: feeds-dns
+  namespace: n8n
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: feeds.${DOMAIN_0}
+spec:
+  type: ExternalName
+  externalName: services.${DOMAIN_0}
