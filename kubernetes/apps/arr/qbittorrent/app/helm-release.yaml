@@ -25,7 +25,7 @@ spec:
       pullPolicy: IfNotPresent
     qbitManageImage:
       repository: ghcr.io/stuffanthings/qbit_manage
-      tag: "latest-develop"
+      tag: "develop"
       pullPolicy: IfNotPresent
     resources:
       requests:
