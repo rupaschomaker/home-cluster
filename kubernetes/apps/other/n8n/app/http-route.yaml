@@ -25,7 +25,7 @@ spec:
         - type: RequestRedirect
           requestRedirect:
             path:
-              type: FullPath
+              type: ReplaceFullPath
               replaceFullPath: /webhook/f-audiobookbay-scifi-thriller
             statusCode: 308
     - matches:
@@ -37,7 +37,7 @@ spec:
         - type: RequestRedirect
           requestRedirect:
             path:
-              type: FullPath
+              type: ReplaceFullPath
               replaceFullPath: /webhook/f-theverge
             statusCode: 308
     - matches:
@@ -49,7 +49,7 @@ spec:
         - type: RequestRedirect
           requestRedirect:
             path:
-              type: FullPath
+              type: ReplaceFullPath
               replaceFullPath: /webhook/f-wccftech
             statusCode: 308
     - matches:
@@ -61,7 +61,7 @@ spec:
         - type: RequestRedirect
           requestRedirect:
             path:
-              type: FullPath
+              type: ReplaceFullPath
               replaceFullPath: /webhook/f-theregister
             statusCode: 308
     - matches:
@@ -73,7 +73,7 @@ spec:
         - type: RequestRedirect
           requestRedirect:
             path:
-              type: FullPath
+              type: ReplaceFullPath
               replaceFullPath: /webhook/f-bleepingcomputer
             statusCode: 308
     - matches:
@@ -85,7 +85,7 @@ spec:
         - type: RequestRedirect
           requestRedirect:
             path:
-              type: FullPath
+              type: ReplaceFullPath
               replaceFullPath: /webhook/f-9to5google
             statusCode: 308
     - matches:
@@ -97,7 +97,7 @@ spec:
         - type: RequestRedirect
           requestRedirect:
             path:
-              type: FullPath
+              type: ReplaceFullPath
               replaceFullPath: /webhook/f-boingboing
             statusCode: 308
     - matches:
