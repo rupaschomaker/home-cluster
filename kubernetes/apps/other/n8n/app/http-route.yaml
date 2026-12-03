@@ -1,0 +1,25 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: feeds
+  namespace: n8n
+  annotations:
+    cert-manager.io/cluster-issuer: ${CERT_ISSUER}
+    cert-manager.io/private-key-rotation-policy: Always
+    external-dns.alpha.kubernetes.io/hostname: feeds.${DOMAIN_0}
+spec:
+  parentRefs:
+    - name: envoy-external
+      namespace: envoy-gateway
+      sectionName: https
+  hostnames:
+    - feeds.${DOMAIN_0}
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /webhook/audiobookbay-scifi-thriller
+          method: GET
+      backendRefs:
+        - name: n8n
+          port: 5678
