@@ -9,7 +9,34 @@ Use this skill when asked to monitor deployment progress after a Git or Flux-man
 
 ## Required workflow
 
-1. Ensure the intended change is committed and pushed through the repository deployment workflow. Run:
+1. Before committing or deploying, minimize the change:
+   - Compare Helm values with the selected chart defaults.
+   - Remove default or redundant chart values.
+   - Preserve only intentional overrides and values required for the requested
+     behavior.
+   - Run the repository's HelmRelease validation and relevant render checks.
+   - Review every persistent volume for a configured backup mechanism, such as
+     VolSync. If a persistent volume lacks backup coverage, ask the user whether
+     to implement a backup before continuing.
+   - If PostgreSQL is enabled, review its backup configuration, including
+     scheduled backups and object-storage credentials. If PostgreSQL lacks
+     backup coverage, ask the user whether to implement it before continuing.
+
+2. Show the complete pending Git state and pause for explicit confirmation:
+
+   ```bash
+   git status --short
+   git diff --cached
+   git diff
+   ```
+
+   Also identify any untracked files, since they are not included in either
+   `git diff` command. Ask the user to confirm before staging, committing,
+   pushing, reconciling, or deploying. Do not proceed on an implicit or
+   ambiguous response; continue only after an explicit `Yes`.
+
+3. Ensure the confirmed change is committed and pushed through the repository
+   deployment workflow. Run:
 
    ```bash
    ./doit "<commit message>"
@@ -28,7 +55,7 @@ Use this skill when asked to monitor deployment progress after a Git or Flux-man
    ```
 
    Do not claim deployment progress for uncommitted local changes.
-2. Compare the GitHub `main` commit with Flux's source artifact and Kustomization revision:
+4. Compare the GitHub `main` commit with Flux's source artifact and Kustomization revision:
 
    ```bash
    kubectl -n flux-system get gitrepository cluster \
@@ -37,7 +64,7 @@ Use this skill when asked to monitor deployment progress after a Git or Flux-man
      -o jsonpath='{.status.lastAppliedRevision}{"\n"}'
    ```
 
-3. If Flux is not synchronized to the current GitHub revision, explicitly reconcile the Git source and Kustomization:
+5. If Flux is not synchronized to the current GitHub revision, explicitly reconcile the Git source and Kustomization:
 
    ```bash
    flux reconcile source git cluster
@@ -48,7 +75,7 @@ Use this skill when asked to monitor deployment progress after a Git or Flux-man
    belongs on the Kustomization reconciliation.
 
    Recheck both revisions before proceeding.
-4. Monitor the HelmRelease until it observes the intended chart revision and becomes Ready:
+6. Monitor the HelmRelease until it observes the intended chart revision and becomes Ready:
 
    ```bash
    for i in $(seq 1 12); do
@@ -71,7 +98,7 @@ Use this skill when asked to monitor deployment progress after a Git or Flux-man
    normally after two minutes, use 15-30 second refreshes; do not wait 120 seconds
    between checks unless the user explicitly requests it.
 
-5. Monitor the workload rollout and readiness:
+7. Monitor the workload rollout and readiness:
 
    ```bash
    kubectl -n <namespace> rollout status deployment/<deployment> --timeout=10m
@@ -83,7 +110,7 @@ Use this skill when asked to monitor deployment progress after a Git or Flux-man
    status every 10-15 seconds while pods are starting, then widen the interval
    only after readiness has stabilized.
 
-6. If progress stalls, inspect the HelmChart and recent events. Distinguish stale Git/Kustomization revisions, HelmChart artifact failures, Helm schema/render failures, Flux controller connectivity failures, and workload readiness failures. Do not claim the deployment succeeded until the HelmRelease is Ready and the workload is healthy.
+8. If progress stalls, inspect the HelmChart and recent events. Distinguish stale Git/Kustomization revisions, HelmChart artifact failures, Helm schema/render failures, Flux controller connectivity failures, and workload readiness failures. Do not claim the deployment succeeded until the HelmRelease is Ready and the workload is healthy.
 
 ## Reporting
 

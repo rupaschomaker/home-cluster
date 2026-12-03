@@ -6,11 +6,13 @@ resources:
   - ext-truenas/app
   - ladder/app
   - minecraft-dynmap/app
+  - n8n/app
   - resilio-sync/app
   - ext-homeassistant/ks.yaml
   - ext-proxmox/ks.yaml
   - ext-truenas/ks.yaml
   - ladder/ks.yaml
   - minecraft-dynmap/ks.yaml
+  - n8n/ks.yaml
   - resilio-sync/ks.yaml
   - librespeed/ks.yaml
