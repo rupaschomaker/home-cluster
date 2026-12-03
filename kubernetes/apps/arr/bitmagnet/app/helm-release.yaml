@@ -47,15 +47,18 @@ spec:
               env:
                 CLASSIFIER_DELETE_XXX: true
                 CLASSIFIER_WORKFLOW: audiobook-and-ebook-only
-                EXTRA_CONFIG_FILES: /config/classifier.yml
+                XDG_CONFIG_HOME: /config
     persistence:
       classifier:
         enabled: true
         type: configmap
         objectName: bitmagnet-classifier
         expandObjectName: false
-        mountPath: /config
+        mountPath: /config/bitmagnet
         readOnly: true
+        items:
+          - key: classifier.yml
+            path: classifier.yml
         targetSelector:
           main:
             main: {}
