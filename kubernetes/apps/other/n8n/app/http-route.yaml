@@ -19,7 +19,7 @@ spec:
     - matches:
         - path:
             type: RegularExpression
-            value: "^/webhook/feed-[^/]+$"
+            value: "^/webhook/f-[^/]+$"
           method: GET
       backendRefs:
         - name: n8n
