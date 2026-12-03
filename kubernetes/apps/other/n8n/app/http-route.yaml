@@ -103,18 +103,6 @@ spec:
     - matches:
         - path:
             type: RegularExpression
-            value: "^/webhook/myanonymouse-[^/]+$"
-          method: GET
-      filters:
-        - type: RequestRedirect
-          requestRedirect:
-            path:
-              type: FullPath
-              replaceFullPath: /webhook/f-myanonymouse
-            statusCode: 308
-    - matches:
-        - path:
-            type: RegularExpression
             value: "^/webhook/f-[^/]+$"
           method: GET
       backendRefs:
