@@ -3,3 +3,9 @@ kind: Kustomization
 resources:
   - helm-release.yaml
   - namespace.yaml
+configMapGenerator:
+  - name: bitmagnet-classifier
+    files:
+      - classifier.yml
+generatorOptions:
+  disableNameSuffixHash: true

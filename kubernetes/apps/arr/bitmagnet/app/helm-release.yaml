@@ -46,6 +46,19 @@ spec:
             main:
               env:
                 CLASSIFIER_DELETE_XXX: true
+                CLASSIFIER_WORKFLOW: audiobook-and-ebook-only
+                EXTRA_CONFIG_FILES: /config/classifier.yml
+    persistence:
+      classifier:
+        enabled: true
+        type: configmap
+        objectName: bitmagnet-classifier
+        expandObjectName: false
+        mountPath: /config
+        readOnly: true
+        targetSelector:
+          main:
+            main: {}
     service:
       torrent:
         enabled: true

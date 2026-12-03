@@ -1,0 +1,8 @@
+$schema: https://bitmagnet.io/schemas/classifier-0.1.json
+workflows:
+  audiobook-and-ebook-only:
+    - run_workflow:
+        - default
+    - if_else:
+        condition: "!(result.contentType in [contentType.audiobook, contentType.ebook])"
+        if_action: delete
