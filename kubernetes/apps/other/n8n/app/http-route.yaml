@@ -26,7 +26,19 @@ spec:
           requestRedirect:
             path:
               type: ReplaceFullPath
-              replaceFullPath: /webhook/f-audiobookbay-scifi-thriller
+              replaceFullPath: /webhook/f-theaudiobookbay
+            statusCode: 308
+    - matches:
+        - path:
+            type: Exact
+            value: /webhook/f-audiobookbay-scifi-thriller
+          method: GET
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /webhook/f-theaudiobookbay
             statusCode: 308
     - matches:
         - path:
