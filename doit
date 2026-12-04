@@ -1,5 +1,14 @@
 #!/bin/bash -e
 
+usage() {
+  echo "Usage: $0 [-no-push] <commit log>"
+}
+
+if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
+  usage
+  exit 0
+fi
+
 push=true
 if [ "${1:-}" = "-no-push" ]; then
   push=false
@@ -7,7 +16,7 @@ if [ "${1:-}" = "-no-push" ]; then
 fi
 
 if [ -z "${1:-}" ]; then
-  echo "Usage: $0 [-no-push] <commit log>"
+  usage
   exit 2
 fi
 
