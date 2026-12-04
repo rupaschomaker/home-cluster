@@ -67,7 +67,7 @@ spec:
       postgresql:
         operator:
           backups:
-            enabled: false
+            enabled: true
             credentials: s3creds
             scheduledBackups:
               - name: daily-backup
