@@ -39,11 +39,19 @@ spec:
         secretKey: ${VOLSYNC_S3_SECRETKEY}
         encrKey: ${VOLSYNC_ENC_KEY}
         path: n8n
-    deployment:
-      N8N_DIAGNOSTICS_ENABLED: false
-      N8N_VERSION_NOTIFICATIONS_ENABLED: false
-      CREDENTIALS_OVERWRITE_DATA: '{"redis":{"host":"${N8N_VALKEY_HOST}","port":${N8N_VALKEY_PORT},"database":0,"password":"${N8N_VALKEY_PASSWORD}","ssl":false}}'
-      CREDENTIALS_OVERWRITE_PERSISTENCE: true
+    workload:
+      main:
+        podSpec:
+          containers:
+            main:
+              env:
+                N8N_DIAGNOSTICS_ENABLED: false
+                N8N_VERSION_NOTIFICATIONS_ENABLED: false
+                N8N_VALKEY_HOST: ${N8N_VALKEY_HOST}
+                N8N_VALKEY_PORT: ${N8N_VALKEY_PORT}
+                N8N_VALKEY_PASSWORD: ${N8N_VALKEY_PASSWORD}
+                CREDENTIALS_OVERWRITE_DATA: '{"redis":{"host":"${N8N_VALKEY_HOST}","port":${N8N_VALKEY_PORT},"database":0,"password":"${N8N_VALKEY_PASSWORD}","ssl":false}}'
+                CREDENTIALS_OVERWRITE_PERSISTENCE: true
     usermanagement:
       N8N_USER_MANAGEMENT_DISABLED: true
     persistence:

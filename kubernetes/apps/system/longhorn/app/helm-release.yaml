@@ -33,6 +33,7 @@ spec:
       concurrentReplicaRebuildPerNodeLimit: "2"
       # Overprovisioning might be needed when using volsync
       storageOverProvisioningPercentage: "1600"
+      storageReservedPercentageForDefaultDisk: "10"
       # v2DataEngine: true
     persistence:
       # Set to false to pick another CSI as default
