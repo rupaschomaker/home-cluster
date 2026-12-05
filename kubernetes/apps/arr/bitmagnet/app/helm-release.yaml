@@ -110,8 +110,10 @@ spec:
       postgresql:
         enabled: true
         operator:
+          cluster:
+            instances: 1
           backups:
-            enabled: true
+            enabled: false
             credentials: s3creds
             scheduledBackups:
               - name: daily-backup
