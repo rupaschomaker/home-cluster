@@ -66,6 +66,8 @@ spec:
     dependencies:
       postgresql:
         operator:
+          cluster:
+            instances: 1
           backups:
             enabled: true
             credentials: s3creds

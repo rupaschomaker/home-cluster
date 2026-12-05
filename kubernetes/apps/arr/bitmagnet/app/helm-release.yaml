@@ -113,7 +113,7 @@ spec:
           cluster:
             instances: 1
           backups:
-            enabled: false
+            enabled: true
             credentials: s3creds
             scheduledBackups:
               - name: daily-backup
