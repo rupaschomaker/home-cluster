@@ -4,3 +4,11 @@ resources:
   - helm-release.yaml
   - http-route.yaml
   - namespace.yaml
+configurations:
+  - kustomizeconfig.yaml
+configMapGenerator:
+  - name: n8n-feed-coordination
+    namespace: n8n
+    files:
+      - feed-coordination-helper.js
+      - feed-coordination.lua

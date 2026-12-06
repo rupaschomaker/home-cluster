@@ -47,9 +47,58 @@ spec:
               env:
                 N8N_DIAGNOSTICS_ENABLED: false
                 N8N_VERSION_NOTIFICATIONS_ENABLED: false
+            feed-coordination:
+              enabled: true
+              command:
+                - node
+                - /opt/feed-coordination/feed-coordination-helper.js
+              securityContext:
+                runAsUser: 568
+                runAsNonRoot: true
+                readOnlyRootFilesystem: true
+                capabilities:
+                  add: []
+              probes:
+                liveness:
+                  enabled: true
+                  type: exec
+                  command:
+                    - node
+                    - -e
+                    - >-
+                      const s = require('node:net').connect(8091, '127.0.0.1');
+                      s.setTimeout(1000);
+                      s.on('connect', () => { s.destroy(); process.exit(0); });
+                      s.on('error', () => process.exit(1));
+                      s.on('timeout', () => process.exit(1));
+                readiness:
+                  enabled: false
+                startup:
+                  enabled: false
+              env:
+                VALKEY_HOST:
+                  secretKeyRef:
+                    expandObjectName: false
+                    name: n8n-valkeycreds
+                    key: plainhost
+                VALKEY_PASSWORD:
+                  secretKeyRef:
+                    expandObjectName: false
+                    name: n8n-valkeycreds
+                    key: valkey-password
     usermanagement:
       N8N_USER_MANAGEMENT_DISABLED: true
     persistence:
+      feed-coordination:
+        enabled: true
+        type: configmap
+        objectName: n8n-feed-coordination
+        expandObjectName: false
+        mountPath: /opt/feed-coordination
+        readOnly: true
+        targetSelector:
+          main:
+            feed-coordination: {}
       data:
         storageClass: longhorn
         size: 10Gi
