@@ -8,6 +8,9 @@ configMapGenerator:
   - name: zfs-dashboard
     files:
       - zfs-status-exporter.json
+  - name: feed-health-dashboard
+    files:
+      - feed-health-dashboard.json
 generatorOptions:
   disableNameSuffixHash: true
   labels:

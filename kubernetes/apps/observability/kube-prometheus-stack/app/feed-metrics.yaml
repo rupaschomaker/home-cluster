@@ -1,0 +1,72 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: n8n-feed-metrics
+  namespace: kube-prometheus-stack
+spec:
+  jobName: n8n-feed-metrics
+  scrapeInterval: 60s
+  metricsPath: /webhook/admin/metrics
+  staticConfigs:
+    - labels:
+        service: n8n
+      targets:
+        - n8n.n8n.svc.cluster.local:5678
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: n8n-feed-health
+  namespace: kube-prometheus-stack
+spec:
+  groups:
+    - name: n8n-feed-health
+      rules:
+        - alert: N8nFeedMetricsScrapeFailed
+          expr: up{job="n8n-feed-metrics"} == 0 or absent(up{job="n8n-feed-metrics"})
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: n8n feed metrics endpoint is unavailable
+            description: Prometheus cannot scrape the internal n8n feed metrics endpoint.
+        - alert: N8nFeedConfigurationInvalid
+          expr: feed_config_enabled == 1 and feed_config_valid == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: An enabled feed has invalid configuration
+            description: Feed {{ $labels.workflow_key }} has an enabled but unparsable workflow_config row.
+        - alert: N8nFeedNeverSucceeded
+          expr: feed_config_enabled == 1 and feed_last_success_timestamp_seconds == 0
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: A feed has never recorded a successful run
+            description: Feed {{ $labels.workflow_key }} has no successful run in the metrics history.
+        - alert: N8nFeedSuccessStale
+          expr: feed_config_enabled == 1 and feed_last_success_timestamp_seconds > 0 and time() - feed_last_success_timestamp_seconds > 86400
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Feed success is older than 24 hours
+            description: Feed {{ $labels.workflow_key }} has not completed a successful run within 24 hours.
+        - alert: N8nFeedLatestRunFailed
+          expr: feed_config_enabled == 1 and feed_last_run_timestamp_seconds > 0 and feed_last_run_success == 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: The latest completed feed run failed
+            description: The latest recorded run for feed {{ $labels.workflow_key }} did not succeed.
+        - alert: N8nFeedRunStalled
+          expr: feed_stale_runs > 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: A feed run has not completed
+            description: Feed {{ $labels.workflow_key }} has a run without a completion event for more than 90 seconds.
