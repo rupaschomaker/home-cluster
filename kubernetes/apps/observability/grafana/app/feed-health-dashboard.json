@@ -425,6 +425,9 @@
               "service": true,
               "instance": true
             },
+            "renameByName": {
+              "__name__": "Metric"
+            },
             "indexByName": {
               "workflow_key": 0,
               "Value": 1
@@ -459,6 +462,18 @@
           "expr": "feed_last_run_emitted_items{workflow_key=~\"$workflow_key\"}",
           "instant": true,
           "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$${DS_PROMETHEUS}"
+          },
+          "refId": "B",
+          "editorMode": "code",
+          "range": false,
+          "expr": "feed_last_run_fallback_items{workflow_key=~\"$workflow_key\"}",
+          "instant": true,
+          "format": "table"
         }
       ],
       "fieldConfig": {
@@ -482,9 +497,44 @@
           "hideZeros": false
         },
         "legend": {
-          "showLegend": false
+          "showLegend": true
         }
-      }
+      },
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "workflow_key",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "__name__": true,
+              "__name__ 1": true,
+              "__name__ 2": true,
+              "instance": true,
+              "instance 1": true,
+              "instance 2": true,
+              "job": true,
+              "job 1": true,
+              "job 2": true,
+              "service": true,
+              "service 1": true,
+              "service 2": true
+            },
+            "renameByName": {
+              "Value #A": "Total",
+              "Value #B": "Fallback"
+            }
+          }
+        }
+      ]
     },
     {
       "type": "timeseries",
