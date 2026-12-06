@@ -1,0 +1,13 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: nas-zpool-status-exporter
+  namespace: kube-prometheus-stack
+spec:
+  metricsPath: /metrics
+  staticConfigs:
+    - labels:
+        cluster: nas
+        service: zpool-status-exporter
+      targets:
+        - nas.rupa.com:10058

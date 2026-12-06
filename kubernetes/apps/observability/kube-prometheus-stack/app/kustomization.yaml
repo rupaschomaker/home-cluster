@@ -4,4 +4,5 @@ resources:
   - alertmanagerconfig.yaml
   - helm-release.yaml
   - namespace.yaml
+  - nas-scrapeconfig.yaml
   - pve-scrapeconfig.yaml
