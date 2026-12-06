@@ -70,3 +70,43 @@ spec:
           annotations:
             summary: A feed run has not completed
             description: Feed {{ $labels.workflow_key }} has a run without a completion event for more than 90 seconds.
+        - alert: N8nFeedArticleWriteFailures
+          expr: sum by (workflow_key) (feed_cache_operations_24h{operation="article_write", result="failure"}) > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Article cache writes are failing
+            description: Feed {{ $labels.workflow_key }} recorded an article-cache write failure in the rolling 24-hour window.
+        - alert: N8nFeedRepeatedTransportFailures
+          expr: sum by (workflow_key) (feed_transport_attempts_24h{result=~"blocked|timeout|error"}) >= 5
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Feed article retrieval has repeated transport failures
+            description: Feed {{ $labels.workflow_key }} recorded at least five blocked, timed-out, or failed transport attempts in the rolling 24-hour window.
+        - alert: N8nFeedRepeatedArticleErrors
+          expr: sum by (workflow_key) (feed_errors_24h{stage=~"extraction|cleanup|conversion|trim"}) >= 5
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Feed article processing has repeated errors
+            description: Feed {{ $labels.workflow_key }} recorded at least five article processing errors in the rolling 24-hour window.
+        - alert: N8nFeedMetricDetailsInvalid
+          expr: feed_metrics_detail_parse_errors_24h > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Feed metric detail records are invalid
+            description: Feed {{ $labels.workflow_key }} has metric detail data that could not be safely parsed or validated.
+        - alert: N8nFeedArticleLatencyHigh
+          expr: histogram_quantile(0.95, sum by (workflow_key, stage, le) (feed_stage_duration_24h_seconds_bucket{stage=~"article_fetch|article_rebuild"})) > 30
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Feed article processing latency is high
+            description: The rolling 24-hour p95 for {{ $labels.workflow_key }} at stage {{ $labels.stage }} exceeds 30 seconds.
