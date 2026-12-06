@@ -333,52 +333,6 @@
       }
     },
     {
-      "type": "timeseries",
-      "title": "Run duration (24h average)",
-      "id": 6,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "$${DS_PROMETHEUS}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 12
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "$${DS_PROMETHEUS}"
-          },
-          "refId": "A",
-          "editorMode": "code",
-          "range": true,
-          "expr": "feed_run_duration_avg_24h_seconds{workflow_key=~\"$workflow_key\"}",
-          "legendFormat": "{{workflow_key}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
       "type": "table",
       "title": "Last run status per feed",
       "id": 7,
@@ -534,7 +488,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Cache hits (+) / fresh fetches (-) (24h)",
+      "title": "Cache hits (+) / fresh fetches (-) (last run)",
       "id": 9,
       "datasource": {
         "type": "prometheus",
@@ -555,7 +509,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "feed_cache_items_24h{workflow_key=~\"$workflow_key\",result=\"hit\"} or -feed_cache_items_24h{workflow_key=~\"$workflow_key\",result=\"fresh_fetch\"}",
+          "expr": "feed_last_run_cache_items{workflow_key=~\"$workflow_key\",result=\"hit\"} or -feed_last_run_cache_items{workflow_key=~\"$workflow_key\",result=\"fresh_fetch\"}",
           "legendFormat": "{{workflow_key}} / {{result}}"
         }
       ],
@@ -684,7 +638,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "feed_last_run_source_items{workflow_key=~\"$workflow_key\"}",
+          "expr": "-feed_last_run_source_items{workflow_key=~\"$workflow_key\"}",
           "legendFormat": "{{workflow_key}} / source"
         },
         {
@@ -1032,7 +986,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": false,
-          "expr": "(((time() - feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"}) / 3600) and on (workflow_key) (time() - feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} > 86400) and on (workflow_key) (feed_config_enabled{workflow_key=~\"$workflow_key\"} == 1)) or on (workflow_key) (0 * (feed_config_enabled{workflow_key=~\"$workflow_key\"} == 1) and on (workflow_key) (feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} == 0))",
+          "expr": "(((time() - feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"}) / 3600) and on (workflow_key) (feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} > 0) and on (workflow_key) (time() - feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} > 86400) and on (workflow_key) (feed_config_enabled{workflow_key=~\"$workflow_key\"} == 1)) or on (workflow_key) (0 * (feed_config_enabled{workflow_key=~\"$workflow_key\"} == 1) and on (workflow_key) (feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} == 0))",
           "instant": true,
           "format": "table"
         }
@@ -1065,7 +1019,7 @@
                     "type": "value",
                     "options": {
                       "0": {
-                        "text": "Never succeeded",
+                        "text": "Coordinator Incomplete",
                         "color": "red"
                       }
                     }
