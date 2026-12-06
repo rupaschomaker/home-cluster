@@ -11,3 +11,5 @@ kubeconfig
 talosconfig
 # Python
 __pycache__/
+# Playwright
+.playwright-mcp/
