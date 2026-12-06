@@ -874,6 +874,90 @@
           ]
         }
       }
+    },
+    {
+      "type": "table",
+      "title": "Stale feeds — age since latest success",
+      "id": 16,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 48
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$${DS_PROMETHEUS}"
+          },
+          "refId": "A",
+          "editorMode": "code",
+          "range": false,
+          "expr": "(((time() - feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"}) / 3600) and on (workflow_key) (time() - feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} > 86400) and on (workflow_key) (feed_config_enabled{workflow_key=~\"$workflow_key\"} == 1)) or on (workflow_key) (0 * (feed_config_enabled{workflow_key=~\"$workflow_key\"} == 1) and on (workflow_key) (feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} == 0))",
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Age since latest success (hours)"
+              },
+              {
+                "id": "unit",
+                "value": "h"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Never succeeded",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "workflow_key"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Feed"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
     }
   ]
 }
