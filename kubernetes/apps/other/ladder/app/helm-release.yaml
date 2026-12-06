@@ -57,7 +57,19 @@ spec:
                 LOG_URLS: "true"
                 DISABLE_FORM: "false"
                 FORM_PATH: ""
-                RULESET: "https://raw.githubusercontent.com/everywall/ladder/main/ruleset.yaml"
+                FLARESOLVERR_HOST: "http://flaresolverr.flaresolverr.svc.cluster.local:8191"
+                RULESET: "/etc/ladder/ruleset.yaml;https://raw.githubusercontent.com/everywall/ladder/main/ruleset.yaml"
                 EXPOSE_RULESET: "true"
                 ALLOWED_DOMAINS: ""
                 ALLOWED_DOMAINS_RULESET: "false"
+    persistence:
+      ruleset:
+        enabled: true
+        type: configmap
+        objectName: ladder-ruleset
+        expandObjectName: false
+        mountPath: /etc/ladder
+        readOnly: true
+        items:
+          - key: ruleset.yaml
+            path: ruleset.yaml

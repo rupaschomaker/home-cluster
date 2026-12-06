@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ladder-ruleset
+  namespace: ladder
+data:
+  ruleset.yaml: |
+    - domain: theverge.com
+      useFlareSolverr: true
