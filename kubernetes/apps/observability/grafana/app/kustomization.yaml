@@ -1,5 +1,14 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+namespace: grafana
 resources:
   - helm-release.yaml
   - namespace.yaml
+configMapGenerator:
+  - name: zfs-dashboard
+    files:
+      - zfs-status-exporter.json
+generatorOptions:
+  disableNameSuffixHash: true
+  labels:
+    grafana_dashboard: "1"
