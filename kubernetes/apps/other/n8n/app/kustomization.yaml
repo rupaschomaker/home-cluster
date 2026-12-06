@@ -9,6 +9,9 @@ configurations:
 configMapGenerator:
   - name: n8n-feed-coordination
     namespace: n8n
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
     files:
       - feed-coordination-helper.js
       - feed-coordination.lua
