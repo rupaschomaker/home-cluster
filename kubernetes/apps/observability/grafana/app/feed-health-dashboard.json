@@ -179,7 +179,7 @@
     },
     {
       "type": "stat",
-      "title": "Stale feeds (>24h)",
+      "title": "Feed Failures",
       "id": 3,
       "datasource": {
         "type": "prometheus",
@@ -200,12 +200,13 @@
           "refId": "A",
           "editorMode": "code",
           "range": false,
-          "expr": "sum((feed_config_enabled == 1) and ((feed_last_success_timestamp_seconds == 0) or (time() - feed_last_success_timestamp_seconds > 86400)))",
+          "expr": "sum(((2 * (feed_stale_runs{workflow_key=~\"$workflow_key\"} > 0)) or on (workflow_key) ((feed_config_enabled{workflow_key=~\"$workflow_key\"} == 1) and ((feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} == 0) or (time() - feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} > 86400))) or on (workflow_key) (0 * (feed_config_enabled{workflow_key=~\"$workflow_key\"} == 1))) > bool 0)",
           "instant": true
         }
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "short",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -233,7 +234,7 @@
     },
     {
       "type": "stat",
-      "title": "Active runs",
+      "title": "Active Runs Now",
       "id": 4,
       "datasource": {
         "type": "prometheus",
@@ -273,8 +274,50 @@
       }
     },
     {
+      "type": "stat",
+      "title": "Max Active",
+      "id": 26,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$${DS_PROMETHEUS}"
+          },
+          "refId": "A",
+          "editorMode": "code",
+          "range": false,
+          "expr": "max_over_time((sum(feed_active_runs{workflow_key=~\"$workflow_key\"}))[24h:1m])",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
       "type": "timeseries",
-      "title": "Run outcomes",
+      "title": "Run Outcomes",
       "id": 5,
       "datasource": {
         "type": "prometheus",
@@ -295,8 +338,8 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "sum by (workflow_key, result) (increase(feed_runs_total{workflow_key=~\"$workflow_key\"}[$__range]))",
-          "legendFormat": "{{workflow_key}} / {{result}}"
+          "expr": "sum by (workflow_key) (increase(feed_runs_total{workflow_key=~\"$workflow_key\",result=\"success\"}[$__range])) - on (workflow_key) sum by (workflow_key) (increase(feed_runs_total{workflow_key=~\"$workflow_key\",result=\"failure\"}[$__range]))",
+          "legendFormat": "{{workflow_key}}"
         }
       ],
       "fieldConfig": {
@@ -334,7 +377,7 @@
     },
     {
       "type": "table",
-      "title": "Run outcomes in selected range",
+      "title": "Run Outcomes",
       "id": 7,
       "datasource": {
         "type": "prometheus",
@@ -355,9 +398,10 @@
           "refId": "A",
           "editorMode": "code",
           "range": false,
-          "expr": "sum by (workflow_key, result) (increase(feed_runs_total{workflow_key=~\"$workflow_key\"}[$__range]))",
+          "expr": "sum by (workflow_key) (increase(feed_runs_total{workflow_key=~\"$workflow_key\",result=\"success\"}[$__range])) - on (workflow_key) sum by (workflow_key) (increase(feed_runs_total{workflow_key=~\"$workflow_key\",result=\"failure\"}[$__range]))",
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "legendFormat": "{{workflow_key}}"
         }
       ],
       "fieldConfig": {
@@ -541,7 +585,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "sum by (workflow_key, result) (increase(feed_cache_items_total{workflow_key=~\"$workflow_key\"}[$__range]))",
+          "expr": "sum by (workflow_key, result) (increase(feed_cache_items_total{workflow_key=~\"$workflow_key\",result=\"hit\"}[$__range])) or on (workflow_key, result) -sum by (workflow_key, result) (increase(feed_cache_items_total{workflow_key=~\"$workflow_key\",result=\"fresh_fetch\"}[$__range]))",
           "legendFormat": "{{workflow_key}} / {{result}}"
         }
       ],
@@ -566,7 +610,7 @@
     },
     {
       "type": "table",
-      "title": "Stalled feeds",
+      "title": "Feed Status",
       "id": 10,
       "datasource": {
         "type": "prometheus",
@@ -587,7 +631,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": false,
-          "expr": "feed_stale_runs{workflow_key=~\"$workflow_key\"} > 0",
+          "expr": "(2 * (feed_stale_runs{workflow_key=~\"$workflow_key\"} > 0)) or on (workflow_key) ((feed_config_enabled{workflow_key=~\"$workflow_key\"} == 1) and ((feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} == 0) or (time() - feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} > 86400))) or on (workflow_key) (0 * (feed_config_enabled{workflow_key=~\"$workflow_key\"} == 1))",
           "instant": true,
           "format": "table"
         }
@@ -603,11 +647,33 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Stalled runs"
+                "value": "Status"
               },
               {
                 "id": "unit",
                 "value": "short"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Healthy",
+                        "color": "green"
+                      },
+                      "1": {
+                        "text": "Stale",
+                        "color": "orange"
+                      },
+                      "2": {
+                        "text": "Stalled",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -726,8 +792,8 @@
       "gridPos": {
         "h": 8,
         "w": 12,
-        "x": 12,
-        "y": 36
+        "x": 0,
+        "y": 92
       },
       "targets": [
         {
@@ -783,8 +849,8 @@
       "gridPos": {
         "h": 8,
         "w": 12,
-        "x": 0,
-        "y": 44
+        "x": 12,
+        "y": 92
       },
       "targets": [
         {
@@ -846,8 +912,8 @@
       "gridPos": {
         "h": 8,
         "w": 12,
-        "x": 12,
-        "y": 44
+        "x": 0,
+        "y": 100
       },
       "targets": [
         {
@@ -902,9 +968,9 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 24,
-        "x": 0,
-        "y": 52
+        "w": 12,
+        "x": 12,
+        "y": 100
       },
       "targets": [
         {
@@ -960,8 +1026,8 @@
       "gridPos": {
         "h": 8,
         "w": 12,
-        "x": 0,
-        "y": 56
+        "x": 12,
+        "y": 104
       },
       "targets": [
         {
@@ -1165,7 +1231,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "sum by (workflow_key, stage, error_class) (increase(feed_errors_total{workflow_key=~\"$workflow_key\"}[$__range]))",
+          "expr": "sum by (workflow_key, stage, error_class) (increase(feed_errors_total{workflow_key=~\"$workflow_key\"}[$__range])) or on (workflow_key, stage, error_class) ((label_replace(label_replace(0 * feed_config_enabled{workflow_key=~\"$workflow_key\"}, \"stage\", \"none\", \"workflow_key\", \".*\"), \"error_class\", \"none\", \"workflow_key\", \".*\")) unless on (workflow_key) sum by (workflow_key, stage, error_class) (increase(feed_errors_total{workflow_key=~\"$workflow_key\"}[$__range])))",
           "legendFormat": "{{workflow_key}} / {{stage}} / {{error_class}}"
         }
       ],
@@ -1211,7 +1277,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "sum by (workflow_key, transport, result) (increase(feed_transport_attempts_total{workflow_key=~\"$workflow_key\"}[$__range]))",
+          "expr": "sum by (workflow_key, transport, result) (increase(feed_transport_attempts_total{workflow_key=~\"$workflow_key\",result=\"success\"}[$__range])) or on (workflow_key, transport, result) -sum by (workflow_key, transport, result) (increase(feed_transport_attempts_total{workflow_key=~\"$workflow_key\",result!=\"success\"}[$__range])) or on (workflow_key, transport, result) ((label_replace(label_replace(0 * feed_config_enabled{workflow_key=~\"$workflow_key\"}, \"transport\", \"none\", \"workflow_key\", \".*\"), \"result\", \"none\", \"workflow_key\", \".*\")) unless on (workflow_key) sum by (workflow_key, transport, result) (increase(feed_transport_attempts_total{workflow_key=~\"$workflow_key\"}[$__range])))",
           "legendFormat": "{{workflow_key}} / {{transport}} / {{result}}"
         }
       ],
@@ -1303,8 +1369,19 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "histogram_quantile(0.95, sum by (workflow_key, stage, le) (rate(feed_stage_duration_seconds_bucket{workflow_key=~\"$workflow_key\"}[$__range])))",
-          "legendFormat": "{{workflow_key}} / {{stage}}"
+          "expr": "histogram_quantile(0.95, sum by (workflow_key, stage, le) (rate(feed_stage_duration_seconds_bucket{workflow_key=~\"$workflow_key\",stage=~\"article_fetch|direct_transport\"}[$__range])))",
+          "legendFormat": "{{workflow_key}} / {{stage}} / primary"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$${DS_PROMETHEUS}"
+          },
+          "refId": "B",
+          "editorMode": "code",
+          "range": true,
+          "expr": "-histogram_quantile(0.95, sum by (workflow_key, stage, le) (rate(feed_stage_duration_seconds_bucket{workflow_key=~\"$workflow_key\",stage=~\"fallback_transport|article_rebuild\"}[$__range])))",
+          "legendFormat": "{{workflow_key}} / {{stage}} / fallback"
         }
       ],
       "fieldConfig": {
@@ -1378,6 +1455,53 @@
           "calcs": [
             "lastNotNull"
           ]
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Active Runs",
+      "id": 25,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 84
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$${DS_PROMETHEUS}"
+          },
+          "refId": "A",
+          "editorMode": "code",
+          "range": true,
+          "expr": "feed_active_runs{workflow_key=~\"$workflow_key\"}",
+          "legendFormat": "{{workflow_key}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
         }
       }
     }
