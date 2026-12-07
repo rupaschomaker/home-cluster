@@ -100,6 +100,9 @@ talos/
 Patches are applied in that order: shared, role, then node. Within each directory,
 YAML files are read in filename order. Later patches can override earlier settings.
 Encrypt secrets with `clustertool encrypt` before committing them to Git.
+The repository's `doit` command compares decrypted secret manifests with the
+current commit and reuses existing ciphertext for byte-identical plaintext.
+Only new or changed secret manifests receive newly randomized encryption.
 
 ## Configure the cluster name, nodes and versions
 

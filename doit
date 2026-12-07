@@ -48,7 +48,7 @@ clustertool genks
 
 "$secret_filter" "$base_commit"
 main_may_be_encrypted=true
-git add doit kubernetes talos .github
+git add doit HOW_TO.md kubernetes talos .github
 git add "$secret_filter"
 git add -u manual
 git commit -m "$1"
