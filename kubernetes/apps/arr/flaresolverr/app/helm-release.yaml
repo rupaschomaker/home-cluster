@@ -19,7 +19,7 @@ spec:
   values:
     resources:
       limits:
-        memory: 8G
+        memory: 5G
       requests:
         cpu: 10m
     credentials:

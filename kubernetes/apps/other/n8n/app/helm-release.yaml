@@ -44,6 +44,9 @@ spec:
         podSpec:
           containers:
             main:
+              resources:
+                limits:
+                  memory: 5G
               env:
                 N8N_DIAGNOSTICS_ENABLED: false
                 N8N_VERSION_NOTIFICATIONS_ENABLED: false
