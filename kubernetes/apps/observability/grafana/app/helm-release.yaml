@@ -113,12 +113,24 @@ spec:
         flux-control-plane:
           enabled: true
           url: https://raw.githubusercontent.com/fluxcd/flux2-monitoring-example/refs/heads/main/monitoring/configs/dashboards/control-plane.json
+        exportarr:
+          enabled: true
+          datasource:
+            - name: "$${DS_PROMETHEUS}"
+              value: prometheus
+          url: https://raw.githubusercontent.com/onedr0p/exportarr/52bb6eb3b80d2a1bf5f6532567ca7f7da50bdc95/examples/grafana/dashboard2.json
         node:
           enabled: true
           marketplace:
             # renovate: depName="Node Exporter Full"
             id: 1860
             revision: 46
+        qbittorrent:
+          enabled: true
+          datasource:
+            - name: "$${DS_PROMETHEUS}"
+              value: prometheus
+          url: https://raw.githubusercontent.com/martabal/qbittorrent-exporter/v2.0.4/grafana/dashboard.json
         proxmox:
           enabled: true
           datasource:

@@ -27,6 +27,10 @@ spec:
       repository: ghcr.io/stuffanthings/qbit_manage
       tag: "develop"
       pullPolicy: IfNotPresent
+    qbitExporterImage:
+      repository: ghcr.io/martabal/qbittorrent-exporter
+      tag: "v2.0.4@sha256:9289fc5ad5cef7af6af5af5ab5ed7b8d609827490ba374df858905d66da7ec5f"
+      pullPolicy: IfNotPresent
     resources:
       requests:
         cpu: 20m
@@ -38,6 +42,14 @@ spec:
     TZ: America/Chicago
     qbitportforward:
       enabled: false
+    metrics:
+      main:
+        enabled: true
+        type: servicemonitor
+        endpoints:
+          - port: metrics
+            path: /metrics
+        targetSelector: metrics
     common:
       gluetunImage:
         repository: oci.trueforge.org/tccr/gluetun
@@ -51,7 +63,7 @@ spec:
                 truechart.org/tun: 1
             env:
               FIREWALL: "on"
-              FIREWALL_INPUT_PORTS: "8888,5010,8181"
+              FIREWALL_INPUT_PORTS: "8888,5010,8090,8181"
               FIREWALL_OUTBOUND_SUBNETS: ${LOCALNET}
               FIREWALL_VPN_INPUT_PORTS: "${VPN_INBOUND_PORT}"
               VPN_TYPE: wireguard
@@ -125,6 +137,29 @@ spec:
       main:
         podSpec:
           containers:
+            qbit-exporter:
+              enabled: true
+              imageSelector: qbitExporterImage
+              env:
+                QBITTORRENT_BASE_URL: http://127.0.0.1:10095
+                QBITTORRENT_API_KEY: ${API_QBIT}
+                EXPORTER_PORT: "8090"
+              probes:
+                startup:
+                  enabled: true
+                  type: http
+                  port: 8090
+                  path: /healthz
+                readiness:
+                  enabled: true
+                  type: http
+                  port: 8090
+                  path: /healthz
+                liveness:
+                  enabled: true
+                  type: http
+                  port: 8090
+                  path: /healthz
             mousehole:
               enabled: true
               imageSelector: mouseholeImage
@@ -217,6 +252,14 @@ spec:
                 - python3
                 - /config/category-mover.py
     service:
+      metrics:
+        enabled: true
+        type: ClusterIP
+        ports:
+          metrics:
+            enabled: true
+            port: 8090
+            protocol: http
       mousehole:
         enabled: true
         type: ClusterIP

@@ -19,6 +19,11 @@ spec:
     preserveValues: false
   values:
     TZ: America/Chicago
+    exportarr:
+      apiKey: ${API_SABNZBD}
+    metrics:
+      main:
+        enabled: true
     resources:
       requests:
         cpu: 20m
