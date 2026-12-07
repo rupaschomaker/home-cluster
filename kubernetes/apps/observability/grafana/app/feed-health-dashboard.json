@@ -223,7 +223,7 @@
           "links": [
             {
               "title": "View Feed Status",
-              "url": "/d/${__dashboard.uid}/${__dashboard.slug}?orgId=1&viewPanel=10&${__url.params}",
+              "url": "/d/$${__dashboard.uid}/$${__dashboard.slug}?orgId=1&viewPanel=10&$${__url.params}",
               "targetBlank": false
             }
           ],
