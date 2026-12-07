@@ -200,7 +200,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": false,
-          "expr": "sum(((2 * (feed_stale_runs{workflow_key=~\"$workflow_key\"} > 0)) or on (workflow_key) ((feed_config_enabled{workflow_key=~\"$workflow_key\"} == 1) and ((feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} == 0) or (time() - feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} > 86400))) or on (workflow_key) (0 * (feed_config_enabled{workflow_key=~\"$workflow_key\"} == 1))) > bool 0)",
+          "expr": "sum((feed_config_enabled{workflow_key=~\"$workflow_key\"} == bool 1) and on (workflow_key) ((feed_stale_runs{workflow_key=~\"$workflow_key\"} > bool 0) or on (workflow_key) (feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} == bool 0) or on (workflow_key) (time() - feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} > bool 86400)))",
           "instant": true
         }
       ],
@@ -338,7 +338,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "sum by (workflow_key) (increase(feed_runs_total{workflow_key=~\"$workflow_key\",result=\"success\"}[$__range])) - on (workflow_key) sum by (workflow_key) (increase(feed_runs_total{workflow_key=~\"$workflow_key\",result=\"failure\"}[$__range]))",
+          "expr": "((increase(feed_runs_total{workflow_key=~\"$workflow_key\",result=\"success\"}[$__range]) > bool 0) and on (workflow_key) (increase(feed_runs_total{workflow_key=~\"$workflow_key\",result=\"failure\"}[$__range]) == bool 0)) or on (workflow_key) (0 * feed_config_enabled{workflow_key=~\"$workflow_key\"})",
           "legendFormat": "{{workflow_key}}"
         }
       ],
@@ -358,7 +358,22 @@
                 "value": 1
               }
             ]
-          }
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "Success",
+                  "color": "green"
+                },
+                "0": {
+                  "text": "Failure",
+                  "color": "red"
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },
@@ -376,93 +391,6 @@
       }
     },
     {
-      "type": "table",
-      "title": "Run Outcomes",
-      "id": 7,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "$${DS_PROMETHEUS}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 20
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "$${DS_PROMETHEUS}"
-          },
-          "refId": "A",
-          "editorMode": "code",
-          "range": false,
-          "expr": "sum by (workflow_key) (increase(feed_runs_total{workflow_key=~\"$workflow_key\",result=\"success\"}[$__range])) - on (workflow_key) sum by (workflow_key) (increase(feed_runs_total{workflow_key=~\"$workflow_key\",result=\"failure\"}[$__range]))",
-          "instant": true,
-          "format": "table",
-          "legendFormat": "{{workflow_key}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {},
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Value"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Runs"
-              },
-              {
-                "id": "unit",
-                "value": "short"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "workflow_key"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Feed"
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm"
-      },
-      "transformations": [
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true,
-              "job": true,
-              "service": true,
-              "instance": true
-            },
-            "renameByName": {
-              "__name__": "Metric"
-            },
-            "indexByName": {
-              "workflow_key": 0,
-              "Value": 1
-            }
-          }
-        }
-      ]
-    },
-    {
       "type": "barchart",
       "title": "Items returned",
       "id": 8,
@@ -472,8 +400,8 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 12,
-        "x": 12,
+        "w": 24,
+        "x": 0,
         "y": 20
       },
       "targets": [
@@ -631,7 +559,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": false,
-          "expr": "(2 * (feed_stale_runs{workflow_key=~\"$workflow_key\"} > 0)) or on (workflow_key) ((feed_config_enabled{workflow_key=~\"$workflow_key\"} == 1) and ((feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} == 0) or (time() - feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} > 86400))) or on (workflow_key) (0 * (feed_config_enabled{workflow_key=~\"$workflow_key\"} == 1))",
+          "expr": "((feed_stale_runs{workflow_key=~\"$workflow_key\"} == bool 0) and on (workflow_key) (feed_config_enabled{workflow_key=~\"$workflow_key\"} == bool 1) and on (workflow_key) (feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} > bool 0) and on (workflow_key) (time() - feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} <= bool 86400)) or on (workflow_key) (0 * (feed_config_enabled{workflow_key=~\"$workflow_key\"} == 1))",
           "instant": true,
           "format": "table"
         }
@@ -650,25 +578,17 @@
                 "value": "Status"
               },
               {
-                "id": "unit",
-                "value": "short"
-              },
-              {
                 "id": "mappings",
                 "value": [
                   {
                     "type": "value",
                     "options": {
-                      "0": {
-                        "text": "Healthy",
+                      "1": {
+                        "text": "Success",
                         "color": "green"
                       },
-                      "1": {
-                        "text": "Stale",
-                        "color": "orange"
-                      },
-                      "2": {
-                        "text": "Stalled",
+                      "0": {
+                        "text": "Failure",
                         "color": "red"
                       }
                     }
@@ -764,7 +684,13 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
         },
         "overrides": []
       },
@@ -1283,7 +1209,13 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
         },
         "overrides": []
       },
