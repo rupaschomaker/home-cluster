@@ -54,14 +54,14 @@ spec:
           annotations:
             summary: Feed success is older than 24 hours
             description: Feed {{ $labels.workflow_key }} has not completed a successful run within 24 hours.
-        - alert: N8nFeedLatestRunFailed
-          expr: feed_config_enabled == 1 and feed_last_run_timestamp_seconds > 0 and feed_last_run_success == 0
+        - alert: N8nFeedRunFailed
+          expr: increase(feed_runs_total{result="failure"}[15m]) > 0
           for: 15m
           labels:
             severity: warning
           annotations:
-            summary: The latest completed feed run failed
-            description: The latest recorded run for feed {{ $labels.workflow_key }} did not succeed.
+            summary: A feed run failed
+            description: Feed {{ $labels.workflow_key }} has completed at least one failed run in the last 15 minutes.
         - alert: N8nFeedRunStalled
           expr: feed_stale_runs > 0
           for: 2m
@@ -70,43 +70,43 @@ spec:
           annotations:
             summary: A feed run has not completed
             description: Feed {{ $labels.workflow_key }} has a run without a completion event for more than 90 seconds.
-        - alert: N8nFeedArticleWriteFailures
-          expr: sum by (workflow_key) (feed_cache_operations_24h{operation="article_write", result="failure"}) > 0
+        - alert: N8nFeedArticleWriteFailure
+          expr: sum by (workflow_key) (increase(feed_cache_operations_total{operation="article_write", result="failure"}[15m])) > 0
           for: 10m
           labels:
             severity: warning
           annotations:
             summary: Article cache writes are failing
-            description: Feed {{ $labels.workflow_key }} recorded an article-cache write failure in the rolling 24-hour window.
-        - alert: N8nFeedRepeatedTransportFailures
-          expr: sum by (workflow_key) (feed_transport_attempts_24h{result=~"blocked|timeout|error"}) >= 5
+            description: Feed {{ $labels.workflow_key }} recorded an article-cache write failure in the last 15 minutes.
+        - alert: N8nFeedTransportFailure
+          expr: sum by (workflow_key) (increase(feed_transport_attempts_total{result=~"blocked|timeout|error"}[15m])) > 0
           for: 15m
           labels:
             severity: warning
           annotations:
-            summary: Feed article retrieval has repeated transport failures
-            description: Feed {{ $labels.workflow_key }} recorded at least five blocked, timed-out, or failed transport attempts in the rolling 24-hour window.
-        - alert: N8nFeedRepeatedArticleErrors
-          expr: sum by (workflow_key) (feed_errors_24h{stage=~"extraction|cleanup|conversion|trim"}) >= 5
+            summary: Feed article retrieval has transport failures
+            description: Feed {{ $labels.workflow_key }} recorded blocked, timed-out, or failed article transport attempts in the last 15 minutes.
+        - alert: N8nFeedArticleErrors
+          expr: sum by (workflow_key) (increase(feed_errors_total{stage=~"extraction|cleanup|conversion|trim"}[15m])) > 0
           for: 15m
           labels:
             severity: warning
           annotations:
-            summary: Feed article processing has repeated errors
-            description: Feed {{ $labels.workflow_key }} recorded at least five article processing errors in the rolling 24-hour window.
+            summary: Feed article processing has errors
+            description: Feed {{ $labels.workflow_key }} recorded article extraction, cleanup, conversion, or trim errors in the last 15 minutes.
         - alert: N8nFeedMetricDetailsInvalid
-          expr: feed_metrics_detail_parse_errors_24h > 0
+          expr: increase(feed_metrics_detail_parse_errors_total[5m]) > 0
           for: 5m
           labels:
             severity: warning
           annotations:
             summary: Feed metric detail records are invalid
-            description: Feed {{ $labels.workflow_key }} has metric detail data that could not be safely parsed or validated.
+            description: Feed {{ $labels.workflow_key }} has metric detail data that could not be safely parsed or validated in the last 5 minutes.
         - alert: N8nFeedArticleLatencyHigh
-          expr: histogram_quantile(0.95, sum by (workflow_key, stage, le) (feed_stage_duration_24h_seconds_bucket{stage=~"article_fetch|article_rebuild"})) > 30
+          expr: histogram_quantile(0.95, sum by (workflow_key, stage, le) (rate(feed_stage_duration_seconds_bucket{stage=~"article_fetch|article_rebuild"}[15m]))) > 30
           for: 15m
           labels:
             severity: warning
           annotations:
             summary: Feed article processing latency is high
-            description: The rolling 24-hour p95 for {{ $labels.workflow_key }} at stage {{ $labels.stage }} exceeds 30 seconds.
+            description: The 15-minute p95 for {{ $labels.workflow_key }} at stage {{ $labels.stage }} exceeds 30 seconds.

@@ -274,7 +274,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Latest run success by feed",
+      "title": "Run outcomes",
       "id": 5,
       "datasource": {
         "type": "prometheus",
@@ -295,8 +295,8 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "feed_last_run_success{workflow_key=~\"$workflow_key\"}",
-          "legendFormat": "{{workflow_key}}"
+          "expr": "sum by (workflow_key, result) (increase(feed_runs_total{workflow_key=~\"$workflow_key\"}[$__range]))",
+          "legendFormat": "{{workflow_key}} / {{result}}"
         }
       ],
       "fieldConfig": {
@@ -334,7 +334,7 @@
     },
     {
       "type": "table",
-      "title": "Last run status per feed",
+      "title": "Run outcomes in selected range",
       "id": 7,
       "datasource": {
         "type": "prometheus",
@@ -355,7 +355,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": false,
-          "expr": "((feed_last_run_success{workflow_key=~\"$workflow_key\"} and on (workflow_key) (feed_last_run_timestamp_seconds{workflow_key=~\"$workflow_key\"} > 0)) and on (workflow_key) (feed_config_enabled{workflow_key=~\"$workflow_key\"} == 1)) or on (workflow_key) (2 * (feed_config_enabled{workflow_key=~\"$workflow_key\"} == 1) and on (workflow_key) (feed_last_run_timestamp_seconds{workflow_key=~\"$workflow_key\"} == 0))",
+          "expr": "sum by (workflow_key, result) (increase(feed_runs_total{workflow_key=~\"$workflow_key\"}[$__range]))",
           "instant": true,
           "format": "table"
         }
@@ -371,29 +371,11 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Last run status"
+                "value": "Runs"
               },
               {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "0": {
-                        "text": "Failed",
-                        "color": "red"
-                      },
-                      "1": {
-                        "text": "Success",
-                        "color": "green"
-                      },
-                      "2": {
-                        "text": "Never run",
-                        "color": "gray"
-                      }
-                    }
-                  }
-                ]
+                "id": "unit",
+                "value": "short"
               }
             ]
           },
@@ -438,7 +420,7 @@
     },
     {
       "type": "barchart",
-      "title": "Items returned (last run)",
+      "title": "Items returned",
       "id": 8,
       "datasource": {
         "type": "prometheus",
@@ -459,7 +441,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": false,
-          "expr": "feed_last_run_emitted_items{workflow_key=~\"$workflow_key\"}",
+          "expr": "sum by (workflow_key) (increase(feed_items_total{workflow_key=~\"$workflow_key\",result=\"emitted\"}[$__range]))",
           "instant": true,
           "format": "table"
         },
@@ -471,7 +453,7 @@
           "refId": "B",
           "editorMode": "code",
           "range": false,
-          "expr": "feed_last_run_fallback_items{workflow_key=~\"$workflow_key\"}",
+          "expr": "sum by (workflow_key) (increase(feed_items_total{workflow_key=~\"$workflow_key\",result=\"fallback\"}[$__range]))",
           "instant": true,
           "format": "table"
         }
@@ -538,7 +520,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Cache hits (+) / fresh fetches (-) (last run)",
+      "title": "Cache hits / fresh fetches",
       "id": 9,
       "datasource": {
         "type": "prometheus",
@@ -559,7 +541,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "feed_last_run_cache_items{workflow_key=~\"$workflow_key\",result=\"hit\"} or -feed_last_run_cache_items{workflow_key=~\"$workflow_key\",result=\"fresh_fetch\"}",
+          "expr": "sum by (workflow_key, result) (increase(feed_cache_items_total{workflow_key=~\"$workflow_key\"}[$__range]))",
           "legendFormat": "{{workflow_key}} / {{result}}"
         }
       ],
@@ -667,7 +649,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Last feed counts (latest completed run)",
+      "title": "Feed item outcomes",
       "id": 11,
       "datasource": {
         "type": "prometheus",
@@ -688,7 +670,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "-feed_last_run_source_items{workflow_key=~\"$workflow_key\"}",
+          "expr": "-sum by (workflow_key) (increase(feed_items_total{workflow_key=~\"$workflow_key\",result=\"source\"}[$__range]))",
           "legendFormat": "{{workflow_key}} / source"
         },
         {
@@ -699,7 +681,7 @@
           "refId": "B",
           "editorMode": "code",
           "range": true,
-          "expr": "feed_last_run_emitted_items{workflow_key=~\"$workflow_key\"}",
+          "expr": "sum by (workflow_key) (increase(feed_items_total{workflow_key=~\"$workflow_key\",result=\"emitted\"}[$__range]))",
           "legendFormat": "{{workflow_key}} / emitted"
         },
         {
@@ -710,7 +692,7 @@
           "refId": "C",
           "editorMode": "code",
           "range": true,
-          "expr": "feed_last_run_failed_items{workflow_key=~\"$workflow_key\"}",
+          "expr": "sum by (workflow_key) (increase(feed_items_total{workflow_key=~\"$workflow_key\",result=\"failed\"}[$__range]))",
           "legendFormat": "{{workflow_key}} / failed"
         }
       ],
@@ -1015,7 +997,7 @@
     },
     {
       "type": "table",
-      "title": "Stale feeds — age since latest success",
+      "title": "Stale feeds \u2014 age since latest success",
       "id": 16,
       "datasource": {
         "type": "prometheus",
@@ -1116,7 +1098,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Feed latency (latest run)",
+      "title": "Feed run p95 latency",
       "id": 17,
       "datasource": {
         "type": "prometheus",
@@ -1137,7 +1119,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "feed_last_run_duration_seconds{workflow_key=~\"$workflow_key\"}",
+          "expr": "histogram_quantile(0.95, sum by (workflow_key, le) (rate(feed_run_duration_seconds_bucket{workflow_key=~\"$workflow_key\"}[$__range])))",
           "legendFormat": "{{workflow_key}}"
         }
       ],
@@ -1162,7 +1144,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Article errors (24h)",
+      "title": "Article errors",
       "id": 19,
       "datasource": {
         "type": "prometheus",
@@ -1183,7 +1165,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "feed_errors_24h{workflow_key=~\"$workflow_key\"}",
+          "expr": "sum by (workflow_key, stage, error_class) (increase(feed_errors_total{workflow_key=~\"$workflow_key\"}[$__range]))",
           "legendFormat": "{{workflow_key}} / {{stage}} / {{error_class}}"
         }
       ],
@@ -1208,7 +1190,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Transport attempts (24h)",
+      "title": "Transport attempts",
       "id": 20,
       "datasource": {
         "type": "prometheus",
@@ -1229,7 +1211,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "feed_transport_attempts_24h{workflow_key=~\"$workflow_key\"}",
+          "expr": "sum by (workflow_key, transport, result) (increase(feed_transport_attempts_total{workflow_key=~\"$workflow_key\"}[$__range]))",
           "legendFormat": "{{workflow_key}} / {{transport}} / {{result}}"
         }
       ],
@@ -1254,7 +1236,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Article cache operations (24h)",
+      "title": "Article cache operations",
       "id": 21,
       "datasource": {
         "type": "prometheus",
@@ -1275,7 +1257,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "feed_cache_operations_24h{workflow_key=~\"$workflow_key\"}",
+          "expr": "sum by (workflow_key, operation, result) (increase(feed_cache_operations_total{workflow_key=~\"$workflow_key\"}[$__range]))",
           "legendFormat": "{{workflow_key}} / {{operation}} / {{result}}"
         }
       ],
@@ -1300,7 +1282,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Article processing p95 latency (24h)",
+      "title": "Article processing p95 latency",
       "id": 22,
       "datasource": {
         "type": "prometheus",
@@ -1321,7 +1303,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "histogram_quantile(0.95, sum by (workflow_key, stage, le) (feed_stage_duration_24h_seconds_bucket{workflow_key=~\"$workflow_key\"}))",
+          "expr": "histogram_quantile(0.95, sum by (workflow_key, stage, le) (rate(feed_stage_duration_seconds_bucket{workflow_key=~\"$workflow_key\"}[$__range])))",
           "legendFormat": "{{workflow_key}} / {{stage}}"
         }
       ],
@@ -1346,7 +1328,7 @@
     },
     {
       "type": "stat",
-      "title": "Invalid metric detail records (24h)",
+      "title": "Invalid metric detail records",
       "id": 23,
       "datasource": {
         "type": "prometheus",
@@ -1367,7 +1349,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": false,
-          "expr": "sum by (workflow_key) (feed_metrics_detail_parse_errors_24h{workflow_key=~\"$workflow_key\"})",
+          "expr": "sum by (workflow_key) (increase(feed_metrics_detail_parse_errors_total{workflow_key=~\"$workflow_key\"}[$__range]))",
           "instant": true
         }
       ],
