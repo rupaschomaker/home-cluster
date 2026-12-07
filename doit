@@ -1,4 +1,6 @@
-#!/bin/bash -e
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
 
 usage() {
   echo "Usage: $0 [-no-push] <commit log>"
@@ -20,20 +22,34 @@ if [ -z "${1:-}" ]; then
   exit 2
 fi
 
-fakeClustertool() {
-  sed -i.bak -e 's/v1\.14\.7/v1.14.6/' -e 's/v1\.37\.3/v1.37.2/' talos/clustertool.yaml
-}
-unfakeClustertool() {
-  sed -i.bak -e 's/v1\.14\.6/v1.14.7/' -e 's/v1\.37\.2/v1.37.3/' talos/clustertool.yaml talos/generated/control-1.yaml
-}
+repository_root=$(git rev-parse --show-toplevel)
+cd "$repository_root"
+base_commit=$(git rev-parse HEAD)
+secret_filter="$repository_root/manual/reuse-unchanged-secrets.sh"
+main_may_be_encrypted=false
 
-# fakeClustertool
+restore_decrypted_state() {
+  status=$?
+  trap - EXIT
+
+  if [[ $main_may_be_encrypted == true ]]; then
+    if ! clustertool decrypt; then
+      echo "Failed to restore decrypted secret files while exiting." >&2
+      status=1
+    fi
+  fi
+
+  exit "$status"
+}
+trap restore_decrypted_state EXIT
+
 clustertool genconfig
 clustertool genks
-# unfakeClustertool
 
-clustertool encrypt
+"$secret_filter" "$base_commit"
+main_may_be_encrypted=true
 git add doit kubernetes talos .github
+git add "$secret_filter"
 git add -u manual
 git commit -m "$1"
 if [ "$push" = true ]; then
@@ -41,5 +57,6 @@ if [ "$push" = true ]; then
   git push
 fi
 clustertool decrypt
+main_may_be_encrypted=false
 # sleep 1
 # flux reconcile source git cluster -n flux-system

@@ -400,9 +400,9 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 24,
-        "x": 0,
-        "y": 20
+        "w": 12,
+        "x": 12,
+        "y": 4
       },
       "targets": [
         {
@@ -894,8 +894,8 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 12,
-        "x": 12,
+        "w": 24,
+        "x": 0,
         "y": 108
       },
       "targets": [
@@ -997,9 +997,9 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 4
+        "w": 24,
+        "x": 0,
+        "y": 20
       },
       "targets": [
         {
@@ -1288,9 +1288,9 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 72
+        "w": 24,
+        "x": 0,
+        "y": 84
       },
       "targets": [
         {
@@ -1359,7 +1359,8 @@
           "editorMode": "code",
           "range": false,
           "expr": "sum by (workflow_key) (increase(feed_metrics_detail_parse_errors_total{workflow_key=~\"$workflow_key\"}[24h]))",
-          "instant": true
+          "instant": true,
+          "legendFormat": "{{workflow_key}}"
         }
       ],
       "fieldConfig": {
@@ -1400,9 +1401,9 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 24,
-        "x": 0,
-        "y": 84
+        "w": 12,
+        "x": 12,
+        "y": 72
       },
       "targets": [
         {
