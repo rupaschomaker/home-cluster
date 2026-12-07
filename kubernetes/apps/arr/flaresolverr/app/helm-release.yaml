@@ -18,6 +18,8 @@ spec:
   releaseName: flaresolverr
   values:
     resources:
+      limits:
+        memory: 8G
       requests:
         cpu: 10m
     credentials:
