@@ -93,7 +93,7 @@
       "gridPos": {
         "h": 4,
         "w": 4,
-        "x": 0,
+        "x": 17,
         "y": 0
       },
       "targets": [
@@ -147,7 +147,7 @@
       "gridPos": {
         "h": 4,
         "w": 4,
-        "x": 4,
+        "x": 0,
         "y": 0
       },
       "targets": [
@@ -178,9 +178,79 @@
       }
     },
     {
-      "type": "stat",
+      "type": "gauge",
       "title": "Feed Failures",
       "id": 3,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$${DS_PROMETHEUS}"
+          },
+          "refId": "A",
+          "editorMode": "code",
+          "range": false,
+          "expr": "sum((((feed_stale_runs{workflow_key=~\"$workflow_key\"} == bool 0) and on (workflow_key) (feed_config_enabled{workflow_key=~\"$workflow_key\"} == bool 1) and on (workflow_key) (feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} > bool 0) and on (workflow_key) (time() - feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} <= bool 86400)) or on (workflow_key) (0 * (feed_config_enabled{workflow_key=~\"$workflow_key\"} == 1))) == bool 0)",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "View Feed Status",
+              "url": "/d/${__dashboard.uid}/${__dashboard.slug}?orgId=1&viewPanel=10&${__url.params}",
+              "targetBlank": false
+            }
+          ],
+          "min": 0,
+          "max": 15
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto",
+        "text": {}
+      }
+    },
+    {
+      "type": "gauge",
+      "title": "Active Runs Now",
+      "id": 4,
       "datasource": {
         "type": "prometheus",
         "uid": "$${DS_PROMETHEUS}"
@@ -200,7 +270,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": false,
-          "expr": "sum((feed_config_enabled{workflow_key=~\"$workflow_key\"} == bool 1) and on (workflow_key) ((feed_stale_runs{workflow_key=~\"$workflow_key\"} > bool 0) or on (workflow_key) (feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} == bool 0) or on (workflow_key) (time() - feed_last_success_timestamp_seconds{workflow_key=~\"$workflow_key\"} > bool 86400)))",
+          "expr": "sum(feed_active_runs)",
           "instant": true
         }
       ],
@@ -216,26 +286,34 @@
               },
               {
                 "color": "red",
-                "value": 1
+                "value": 3
               }
             ]
-          }
+          },
+          "min": 0,
+          "max": 5
         },
         "overrides": []
       },
       "options": {
-        "colorMode": "background",
+        "orientation": "auto",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
-          ]
-        }
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto",
+        "text": {}
       }
     },
     {
-      "type": "stat",
-      "title": "Active Runs Now",
-      "id": 4,
+      "type": "gauge",
+      "title": "Max Active",
+      "id": 26,
       "datasource": {
         "type": "prometheus",
         "uid": "$${DS_PROMETHEUS}"
@@ -255,64 +333,44 @@
           "refId": "A",
           "editorMode": "code",
           "range": false,
-          "expr": "sum(feed_active_runs)",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
-        }
-      }
-    },
-    {
-      "type": "stat",
-      "title": "Max Active",
-      "id": 26,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "$${DS_PROMETHEUS}"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 16,
-        "y": 0
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "$${DS_PROMETHEUS}"
-          },
-          "refId": "A",
-          "editorMode": "code",
-          "range": false,
           "expr": "max_over_time((sum(feed_active_runs{workflow_key=~\"$workflow_key\"}))[24h:1m])",
           "instant": true
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "short",
+          "min": 0,
+          "max": 5,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 3
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
-        "colorMode": "value",
+        "orientation": "auto",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
-          ]
-        }
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto",
+        "text": {}
       }
     },
     {
@@ -324,10 +382,10 @@
         "uid": "$${DS_PROMETHEUS}"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 12
+        "y": 12,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
@@ -399,10 +457,10 @@
         "uid": "$${DS_PROMETHEUS}"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 12,
-        "y": 4
+        "y": 4,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
@@ -499,10 +557,10 @@
         "uid": "$${DS_PROMETHEUS}"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 28
+        "y": 20,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
@@ -545,10 +603,10 @@
         "uid": "$${DS_PROMETHEUS}"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 12,
-        "y": 28
+        "y": 20,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
@@ -594,6 +652,12 @@
                     }
                   }
                 ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
               }
             ]
           },
@@ -642,10 +706,10 @@
         "uid": "$${DS_PROMETHEUS}"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 36
+        "y": 28,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
@@ -716,10 +780,10 @@
         "uid": "$${DS_PROMETHEUS}"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 92
+        "y": 52,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
@@ -773,10 +837,10 @@
         "uid": "$${DS_PROMETHEUS}"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 12,
-        "y": 92
+        "y": 52,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
@@ -836,10 +900,10 @@
         "uid": "$${DS_PROMETHEUS}"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 100
+        "y": 60,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
@@ -893,10 +957,10 @@
         "uid": "$${DS_PROMETHEUS}"
       },
       "gridPos": {
-        "h": 4,
-        "w": 24,
         "x": 0,
-        "y": 108
+        "y": 108,
+        "w": 24,
+        "h": 4
       },
       "targets": [
         {
@@ -950,10 +1014,10 @@
         "uid": "$${DS_PROMETHEUS}"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 12,
-        "y": 100
+        "y": 60,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
@@ -996,10 +1060,10 @@
         "uid": "$${DS_PROMETHEUS}"
       },
       "gridPos": {
-        "h": 8,
-        "w": 24,
-        "x": 0,
-        "y": 20
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
@@ -1097,10 +1161,10 @@
         "uid": "$${DS_PROMETHEUS}"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 4
+        "y": 4,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
@@ -1143,10 +1207,10 @@
         "uid": "$${DS_PROMETHEUS}"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 64
+        "y": 36,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
@@ -1189,10 +1253,10 @@
         "uid": "$${DS_PROMETHEUS}"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 12,
-        "y": 64
+        "y": 36,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
@@ -1241,10 +1305,10 @@
         "uid": "$${DS_PROMETHEUS}"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 72
+        "y": 44,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
@@ -1287,10 +1351,10 @@
         "uid": "$${DS_PROMETHEUS}"
       },
       "gridPos": {
-        "h": 8,
-        "w": 24,
-        "x": 0,
-        "y": 84
+        "x": 12,
+        "y": 28,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
@@ -1344,10 +1408,10 @@
         "uid": "$${DS_PROMETHEUS}"
       },
       "gridPos": {
-        "h": 4,
-        "w": 24,
         "x": 0,
-        "y": 112
+        "y": 112,
+        "w": 24,
+        "h": 4
       },
       "targets": [
         {
@@ -1400,10 +1464,10 @@
         "uid": "$${DS_PROMETHEUS}"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 12,
-        "y": 72
+        "y": 44,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
