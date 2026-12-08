@@ -97,6 +97,10 @@ spec:
                 CLIENT_URL: https://bookorbit.${DOMAIN_0}
                 BOOK_DOCK_PATH: /media/books/bookorbit/dock
                 LIBRARY_BROWSE_ROOT: /media/books
+                BOOK_REQUEST_ENCRYPTION_KEY:
+                  secretKeyRef:
+                    name: env-secrets
+                    key: BOOK_REQUEST_ENCRYPTION_KEY
     secret:
       env-secrets:
         enabled: true
