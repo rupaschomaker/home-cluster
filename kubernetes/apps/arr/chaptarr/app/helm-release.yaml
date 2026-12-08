@@ -21,7 +21,7 @@ spec:
     image:
       repository: docker.io/chaptarr/chaptarr
       pullPolicy: IfNotPresent
-      tag: 0.9.1000
+      tag: 0.9.1001
     resources:
       requests:
         cpu: 10m
