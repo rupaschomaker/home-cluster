@@ -17,6 +17,10 @@ spec:
   upgrade:
     preserveValues: false
   values:
+    pluginsImage:
+      repository: docker.io/curlimages/curl
+      tag: 8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+      pullPolicy: IfNotPresent
     resources:
       requests:
         cpu: 20m
@@ -52,6 +56,10 @@ spec:
         path: bookorbit
     persistence:
       data:
+        targetSelector:
+          main:
+            main: {}
+            install-bookorbit-plugins: {}
         volsync:
           - name: data
             type: restic
@@ -90,6 +98,33 @@ spec:
     workload:
       main:
         podSpec:
+          initContainers:
+            install-bookorbit-plugins:
+              type: init
+              enabled: true
+              imageSelector: pluginsImage
+              command:
+                - /bin/sh
+                - -c
+              args:
+                - |
+                  set -eu
+                  mkdir -p \
+                    /data/plugins/indexers/libgen \
+                    /data/plugins/indexers/myanonamouse \
+                    /data/plugins/indexers/zlibrary
+                  curl -fsSLo /data/plugins/indexers/libgen/index.mjs \
+                    https://raw.githubusercontent.com/orbit-plugins/bookorbit-plugins-extra/e0ae1050baf723e21c3a4f83e65c31f2d5275e6c/indexers/libgen/index.mjs
+                  curl -fsSLo /data/plugins/indexers/myanonamouse/index.mjs \
+                    https://raw.githubusercontent.com/orbit-plugins/bookorbit-plugins-extra/086ce31b321fda82ba3ba6c6efbf02d36fec32fa/indexers/myanonamouse/index.mjs
+                  curl -fsSLo /data/plugins/indexers/zlibrary/index.mjs \
+                    https://raw.githubusercontent.com/orbit-plugins/bookorbit-plugins-extra/e0ae1050baf723e21c3a4f83e65c31f2d5275e6c/indexers/zlibrary/index.mjs
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 128Mi
           containers:
             main:
               env:
