@@ -38,7 +38,9 @@ spec:
               command:
                 - /bin/sh
                 - -c
-                - cp /qbitmanage-config/config.yml /config/config.yml
+                - |
+                  cp /qbitmanage-config/config.yml /config/config.yml
+                  chown 568:568 /config/config.yml
           containers:
             main:
               env:
