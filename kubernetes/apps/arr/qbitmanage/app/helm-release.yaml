@@ -28,7 +28,7 @@ spec:
         encrKey: ${VOLSYNC_ENC_KEY}
     workload:
       main:
-        enabled: false
+        enabled: true
         podSpec:
           initContainers:
             install-config:
@@ -47,7 +47,7 @@ spec:
                 QBT_TAG_UPDATE: "true"
                 QBT_SHARE_LIMITS: "true"
       category-mover:
-        enabled: false
+        enabled: true
         type: CronJob
         schedule: "*/5 * * * *"
         timezone: America/Chicago

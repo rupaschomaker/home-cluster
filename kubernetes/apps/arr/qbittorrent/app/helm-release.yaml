@@ -197,6 +197,7 @@ spec:
       qbit-manage:
         enabled: true
         type: CronJob
+        suspend: true
         schedule: "*/5 * * * *"
         timezone: America/Chicago
         concurrencyPolicy: Forbid
