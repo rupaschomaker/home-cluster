@@ -218,23 +218,6 @@ spec:
         secretKey: ${VOLSYNC_S3_SECRETKEY}
         encrKey: ${VOLSYNC_ENC_KEY}
     persistence:
-      qbit-manage-data:
-        enabled: true
-        type: pvc
-        storageClass: longhorn
-        accessModes: ReadWriteOnce
-        size: 1Gi
-        retain: true
-        volsync:
-          - name: qbit-manage
-            type: restic
-            credentials: s3creds
-            dest:
-              enabled: true
-            src:
-              enabled: true
-              trigger:
-                schedule: 40 0 * * *
       mousehole:
         enabled: true
         type: pvc
