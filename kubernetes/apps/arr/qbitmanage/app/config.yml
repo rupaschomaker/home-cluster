@@ -1,0 +1,48 @@
+qbt:
+  host: "http://qbittorrent.qbittorrent.svc.cluster.local:10095"
+  apikey: !ENV API_QBIT
+
+settings:
+  disable_qbt_default_share_limits: true
+  share_limits_suffix_tag: "~sl"
+
+directory:
+  root_dir: /media/downloads/torrents
+
+tracker:
+  myanonamouse:
+    tag: MaM
+
+share_limits:
+  MaM-category:
+    priority: 2
+    categories:
+      - MaM
+    max_ratio: -1
+    max_seeding_time: -1
+    cleanup: false
+    resume_torrent_after_change: true
+    share_limit_action: Default
+  MaM:
+    priority: 1
+    include_all_tags:
+      - MaM
+    max_ratio: -1
+    max_seeding_time: -1
+    cleanup: false
+    resume_torrent_after_change: true
+    share_limit_action: Default
+  done:
+    priority: 3
+    categories:
+      - chaptarr-done
+    exclude_any_tags:
+      - MaM
+    max_ratio: 1.0
+    max_seeding_time: 24h
+    cleanup: true
+    resume_torrent_after_change: true
+    share_limit_action: Stop
+
+recyclebin:
+  enabled: false

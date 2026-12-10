@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: qbitmanage
+resources:
+  - helm-release.yaml
+  - namespace.yaml
+configMapGenerator:
+  - name: qbitmanage-config
+    files:
+      - config.yml
+  - name: qbitmanage-category-mover
+    files:
+      - category-mover.py
+generatorOptions:
+  disableNameSuffixHash: true
