@@ -23,10 +23,6 @@ spec:
       repository: docker.io/tmmrtn/mousehole
       tag: "0.6.0@sha256:d0f25e13d63b4fff3319c0ed53f9d5390b4f7d0a693356bee385dfb377b6709d"
       pullPolicy: IfNotPresent
-    qbitManageImage:
-      repository: ghcr.io/stuffanthings/qbit_manage
-      tag: "develop"
-      pullPolicy: IfNotPresent
     qbitExporterImage:
       repository: ghcr.io/martabal/qbittorrent-exporter
       tag: "v2.0.4@sha256:9289fc5ad5cef7af6af5af5ab5ed7b8d609827490ba374df858905d66da7ec5f"
@@ -79,53 +75,6 @@ spec:
               HTTPPROXY_PASSWORD: ""
               HTTPPROXY_STEALTH: "on"
               HTTPPROXY_LOG: "off"
-    configmap:
-      qbit-manage:
-        enabled: true
-        data:
-          config.yml: |
-            qbt:
-              host: "http://qbittorrent:10095"
-            settings:
-              disable_qbt_default_share_limits: true
-              share_limits_suffix_tag: "~sl"
-            directory:
-              root_dir: /media/downloads/torrents
-            tracker:
-              myanonamouse:
-                tag: MaM
-            share_limits:
-              MaM-category:
-                priority: 2
-                categories:
-                  - MaM
-                max_ratio: -1
-                max_seeding_time: -1
-                cleanup: false
-                resume_torrent_after_change: true
-                share_limit_action: Default
-              MaM:
-                priority: 1
-                include_all_tags:
-                  - MaM
-                max_ratio: -1
-                max_seeding_time: -1
-                cleanup: false
-                resume_torrent_after_change: true
-                share_limit_action: Default
-              done:
-                priority: 3
-                categories:
-                  - chaptarr-done
-                exclude_any_tags:
-                  - MaM
-                max_ratio: 1.0
-                max_seeding_time: 24h
-                cleanup: true
-                resume_torrent_after_change: true
-                share_limit_action: Stop
-            recyclebin:
-              enabled: false
     workload:
       main:
         podSpec:
@@ -194,57 +143,6 @@ spec:
                   path: /health
                   httpHeaders:
                     Host: mousehole.${DOMAIN_0}
-      qbit-manage:
-        enabled: true
-        type: CronJob
-        suspend: true
-        schedule: "*/5 * * * *"
-        timezone: America/Chicago
-        concurrencyPolicy: Forbid
-        successfulJobsHistoryLimit: 3
-        failedJobsHistoryLimit: 3
-        podSpec:
-          restartPolicy: Never
-          containers:
-            qbit-manage:
-              enabled: true
-              primary: true
-              imageSelector: qbitManageImage
-              command:
-                - /bin/sh
-                - -c
-                - |
-                  cp /qbit-manage-config/config.yml /config/config.yml
-                  exec /sbin/tini -s /app/entrypoint.sh python3 qbit_manage.py --run
-              env:
-                QBT_DRY_RUN: "false"
-                QBT_TAG_UPDATE: "true"
-                QBT_SHARE_LIMITS: "true"
-                QBT_SKIP_CLEANUP: "false"
-                QBT_WEB_SERVER: "false"
-              probes:
-                startup:
-                  enabled: false
-                readiness:
-                  enabled: false
-                liveness:
-                  enabled: false
-            category-mover:
-              enabled: true
-              imageSelector: qbitManageImage
-              env:
-                QBIT_URL: "http://qbittorrent:10095"
-                API_QBIT: ${API_QBIT}
-              probes:
-                startup:
-                  enabled: false
-                readiness:
-                  enabled: false
-                liveness:
-                  enabled: false
-              command:
-                - python3
-                - /config/category-mover.py
     service:
       metrics:
         enabled: true
@@ -320,34 +218,13 @@ spec:
         secretKey: ${VOLSYNC_S3_SECRETKEY}
         encrKey: ${VOLSYNC_ENC_KEY}
     persistence:
-      category-mover:
-        enabled: true
-        type: configmap
-        objectName: qbittorrent-category-mover
-        expandObjectName: false
-        mountPath: /config
-        readOnly: true
-        targetSelector:
-          qbit-manage:
-            category-mover: {}
-      qbit-manage-config:
-        enabled: true
-        type: configmap
-        objectName: qbit-manage
-        mountPath: /qbit-manage-config
-        targetSelector:
-          qbit-manage:
-            qbit-manage: {}
       qbit-manage-data:
         enabled: true
         type: pvc
         storageClass: longhorn
         accessModes: ReadWriteOnce
         size: 1Gi
-        mountPath: /config
-        targetSelector:
-          qbit-manage:
-            qbit-manage: {}
+        retain: true
         volsync:
           - name: qbit-manage
             type: restic
@@ -411,9 +288,6 @@ spec:
         targetSelector:
           main:
             main: {}
-          qbit-manage:
-            qbit-manage:
-              readOnly: true
     securityContext:
       container:
         UMASK: "0000"

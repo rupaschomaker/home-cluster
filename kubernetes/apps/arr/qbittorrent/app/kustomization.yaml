@@ -4,9 +4,3 @@ namespace: qbittorrent
 resources:
   - helm-release.yaml
   - namespace.yaml
-configMapGenerator:
-  - name: qbittorrent-category-mover
-    files:
-      - category-mover.py
-generatorOptions:
-  disableNameSuffixHash: true
