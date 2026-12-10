@@ -51,9 +51,6 @@ spec:
             path: /metrics
         targetSelector: metrics
     common:
-      gluetunImage:
-        repository: oci.trueforge.org/tccr/gluetun
-        tag: "v3.40.0@sha256:a8189e29155e0f8142be1500ae068a92b189b1b25abbba036321e74d6389bf2b"
       addons:
         gluetun:
           enabled: true
@@ -69,11 +66,7 @@ spec:
               VPN_TYPE: wireguard
               VPN_SERVICE_PROVIDER: "custom"
               LOG_LEVEL: info
-              DOT: "on"
-              DOT_VERBOSITY: "1"
-              PPROF_ENABLED: "off"
-              PPROF_BLOCK_PROFILE_RATE: "0"
-              PPROF_MUTEX_PROFILE_RATE: "0"
+              DNS_UPSTREAM_RESOLVER_TYPE: "dot"
               WIREGUARD_ENDPOINT_IP: ${VPN_ENDPOINT_IP}
               WIREGUARD_ENDPOINT_PORT: "${VPN_ENDPOINT_PORT}"
               WIREGUARD_ADDRESSES: ${WIREGUARD_ADDRESSES}
