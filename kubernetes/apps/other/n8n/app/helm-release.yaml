@@ -120,6 +120,8 @@ spec:
         operator:
           cluster:
             instances: 1
+            walStorage:
+              size: 200Gi
           backups:
             enabled: true
             credentials: s3creds
