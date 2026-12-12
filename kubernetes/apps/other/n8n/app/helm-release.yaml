@@ -125,6 +125,7 @@ spec:
           backups:
             enabled: true
             credentials: s3creds
+            retentionPolicy: 7d
             scheduledBackups:
               - name: daily-backup
                 schedule: "0 17 3 * * *"
