@@ -66,6 +66,12 @@ spec:
       # optional one of: mysql, postgresql, csv, csv-client. If empty, log to console only
       type: ""
 
+    dependencies:
+      postgresql:
+        operator:
+          monitoring:
+            enablePodMonitor: true
+
     configmap:
       dashboard:
         enabled: false

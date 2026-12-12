@@ -122,6 +122,8 @@ spec:
             instances: 1
             walStorage:
               size: 200Gi
+          monitoring:
+            enablePodMonitor: true
           backups:
             enabled: true
             credentials: s3creds

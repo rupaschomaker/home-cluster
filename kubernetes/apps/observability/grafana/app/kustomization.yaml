@@ -11,6 +11,9 @@ configMapGenerator:
   - name: feed-health-dashboard
     files:
       - feed-health-dashboard.json
+  - name: cnpg-dashboard
+    files:
+      - cnpg-dashboard.json
 generatorOptions:
   disableNameSuffixHash: true
   labels:

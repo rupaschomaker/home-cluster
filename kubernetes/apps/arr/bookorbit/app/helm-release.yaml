@@ -86,6 +86,8 @@ spec:
         operator:
           cluster:
             instances: 1
+          monitoring:
+            enablePodMonitor: true
           backups:
             enabled: true
             credentials: s3creds
