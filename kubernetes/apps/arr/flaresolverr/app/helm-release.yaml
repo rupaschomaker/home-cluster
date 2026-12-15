@@ -17,6 +17,72 @@ spec:
         namespace: flux-system
   releaseName: flaresolverr
   values:
+    kubectlImage:
+      repository: alpine/kubectl
+      tag: 1.37.4
+    workload:
+      restart:
+        enabled: true
+        type: CronJob
+        schedule: "0 */4 * * *"
+        timezone: America/Chicago
+        successfulJobsHistoryLimit: 1
+        backoffLimit: 1
+        podSpec:
+          automountServiceAccountToken: true
+          restartPolicy: Never
+          containers:
+            main:
+              enabled: true
+              primary: true
+              imageSelector: kubectlImage
+              args:
+                - rollout
+                - restart
+                - deployment/flaresolverr
+                - --namespace=flaresolverr
+              probes:
+                liveness:
+                  enabled: false
+                readiness:
+                  enabled: false
+                startup:
+                  enabled: false
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  cpu: 100m
+                  memory: 128Mi
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 1000
+                runAsGroup: 1000
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+    serviceAccount:
+      restart:
+        enabled: true
+        primary: true
+        targetSelector:
+          - restart
+    rbac:
+      restart:
+        enabled: true
+        primary: true
+        serviceAccounts:
+          - restart
+        rules:
+          - apiGroups:
+              - apps
+            resources:
+              - deployments
+            resourceNames:
+              - flaresolverr
+            verbs:
+              - get
+              - patch
     resources:
       limits:
         memory: 8G
