@@ -1696,7 +1696,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "sum by (workflow_key, result) (increase(feed_backfill_queue_attempts_total{workflow_key=~\"$workflow_key\"}[$__range]))",
+          "expr": "sum by (workflow_key, result) (increase(feed_backfill_queue_attempts_total{workflow_key=~\"$workflow_key\",result=\"succeeded\"}[$__range])) or on (workflow_key, result) -sum by (workflow_key, result) (increase(feed_backfill_queue_attempts_total{workflow_key=~\"$workflow_key\",result=\"failed\"}[$__range]))",
           "legendFormat": "{{workflow_key}} {{result}}"
         }
       ],
