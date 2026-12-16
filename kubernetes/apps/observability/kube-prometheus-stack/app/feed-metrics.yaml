@@ -110,3 +110,35 @@ spec:
           annotations:
             summary: Feed article processing latency is high
             description: The 15-minute p95 for {{ $labels.workflow_key }} at stage {{ $labels.stage }} exceeds 30 seconds.
+        - alert: N8nFeedBackfillBacklog
+          expr: sum by (workflow_key) (feed_backfill_queue_jobs{status=~"pending|retrying"}) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Feed article backfill jobs are waiting
+            description: Feed {{ $labels.workflow_key }} has pending or retrying article-backfill jobs for more than 15 minutes.
+        - alert: N8nFeedBackfillStale
+          expr: feed_backfill_queue_oldest_age_seconds > 900
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Feed article backfill jobs are stale
+            description: The oldest open backfill job for {{ $labels.workflow_key }} is older than 15 minutes.
+        - alert: N8nFeedBackfillFailed
+          expr: sum by (workflow_key) (increase(feed_backfill_queue_attempts_total{result="failed"}[15m])) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Feed article backfill jobs failed
+            description: Feed {{ $labels.workflow_key }} has exhausted at least one queued backfill job in the last 15 minutes.
+        - alert: N8nFeedBackfillWorkerStale
+          expr: sum(feed_backfill_queue_jobs{status=~"pending|processing|retrying"}) > 0 and time() - feed_backfill_worker_last_run_timestamp_seconds > 300
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Feed article backfill worker is not progressing
+            description: The durable backfill queue has open jobs but no queue activity has been observed for five minutes.
