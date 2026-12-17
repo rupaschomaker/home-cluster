@@ -119,6 +119,7 @@ spec:
       postgresql:
         operator:
           cluster:
+            singleNode: true
             instances: 1
             walStorage:
               size: 200Gi

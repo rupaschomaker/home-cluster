@@ -111,6 +111,7 @@ spec:
         enabled: true
         operator:
           cluster:
+            singleNode: true
             instances: 1
           monitoring:
             enablePodMonitor: true
