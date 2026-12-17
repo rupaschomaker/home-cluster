@@ -142,3 +142,11 @@ spec:
           annotations:
             summary: Feed article backfill worker is not progressing
             description: The durable backfill queue has open jobs but no queue activity has been observed for five minutes.
+        - alert: N8nFeedBackfillStorageHigh
+          expr: sum(feed_backfill_queue_payload_bytes) / feed_backfill_storage_limit_bytes > 0.8
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Feed article backfill queue storage is high
+            description: Serialized queue payloads have consumed more than 80 percent of the n8n Data Table storage limit.
