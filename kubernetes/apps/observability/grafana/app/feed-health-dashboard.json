@@ -1742,7 +1742,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": false,
-          "expr": "sum(feed_backfill_queue_payload_bytes{workflow_key=~\"$workflow_key\"}) / feed_backfill_storage_limit_bytes",
+          "expr": "sum(feed_backfill_queue_payload_bytes{workflow_key=~\"$workflow_key\"}) / scalar(feed_backfill_storage_limit_bytes)",
           "instant": true,
           "legendFormat": "queue capacity"
         }
