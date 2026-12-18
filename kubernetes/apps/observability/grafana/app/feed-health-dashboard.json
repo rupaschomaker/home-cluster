@@ -312,7 +312,7 @@
     },
     {
       "type": "gauge",
-      "title": "Max Active",
+      "title": "Max Active (Selected Period)",
       "id": 26,
       "datasource": {
         "type": "prometheus",
@@ -333,7 +333,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": false,
-          "expr": "max_over_time((sum(feed_active_runs{workflow_key=~\"$workflow_key\"}))[24h:1m])",
+          "expr": "max_over_time((sum(feed_active_runs{workflow_key=~\"$workflow_key\"}))[$__range:1m])",
           "instant": true
         }
       ],
@@ -550,7 +550,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Cache hits / fresh fetches",
+      "title": "Cache hits / fresh fetches (Per Interval)",
       "id": 9,
       "datasource": {
         "type": "prometheus",
@@ -571,7 +571,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "sum by (workflow_key, result) (increase(feed_cache_items_total{workflow_key=~\"$workflow_key\",result=\"hit\"}[$__range])) or on (workflow_key, result) -sum by (workflow_key, result) (increase(feed_cache_items_total{workflow_key=~\"$workflow_key\",result=\"fresh_fetch\"}[$__range]))",
+          "expr": "sum by (workflow_key, result) (increase(feed_cache_items_total{workflow_key=~\"$workflow_key\",result=\"hit\"}[$__interval])) or on (workflow_key, result) -sum by (workflow_key, result) (increase(feed_cache_items_total{workflow_key=~\"$workflow_key\",result=\"fresh_fetch\"}[$__interval]))",
           "legendFormat": "{{workflow_key}} / {{result}}"
         }
       ],
@@ -699,7 +699,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Feed item outcomes",
+      "title": "Feed item outcomes (Per Interval)",
       "id": 11,
       "datasource": {
         "type": "prometheus",
@@ -720,7 +720,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "-sum by (workflow_key) (increase(feed_items_total{workflow_key=~\"$workflow_key\",result=\"source\"}[$__range]))",
+          "expr": "-sum by (workflow_key) (increase(feed_items_total{workflow_key=~\"$workflow_key\",result=\"source\"}[$__interval]))",
           "legendFormat": "{{workflow_key}} / source"
         },
         {
@@ -731,7 +731,7 @@
           "refId": "B",
           "editorMode": "code",
           "range": true,
-          "expr": "sum by (workflow_key) (increase(feed_items_total{workflow_key=~\"$workflow_key\",result=\"emitted\"}[$__range]))",
+          "expr": "sum by (workflow_key) (increase(feed_items_total{workflow_key=~\"$workflow_key\",result=\"emitted\"}[$__interval]))",
           "legendFormat": "{{workflow_key}} / emitted"
         },
         {
@@ -742,7 +742,7 @@
           "refId": "C",
           "editorMode": "code",
           "range": true,
-          "expr": "sum by (workflow_key) (increase(feed_items_total{workflow_key=~\"$workflow_key\",result=\"failed\"}[$__range]))",
+          "expr": "sum by (workflow_key) (increase(feed_items_total{workflow_key=~\"$workflow_key\",result=\"failed\"}[$__interval]))",
           "legendFormat": "{{workflow_key}} / failed"
         }
       ],
@@ -1200,7 +1200,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Article errors",
+      "title": "Article errors (Per Interval)",
       "id": 19,
       "datasource": {
         "type": "prometheus",
@@ -1221,7 +1221,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "sum by (workflow_key, stage, error_class) (increase(feed_errors_total{workflow_key=~\"$workflow_key\"}[$__range])) or on (workflow_key, stage, error_class) ((label_replace(label_replace(0 * feed_config_enabled{workflow_key=~\"$workflow_key\"}, \"stage\", \"none\", \"workflow_key\", \".*\"), \"error_class\", \"none\", \"workflow_key\", \".*\")) unless on (workflow_key) sum by (workflow_key, stage, error_class) (increase(feed_errors_total{workflow_key=~\"$workflow_key\"}[$__range])))",
+          "expr": "sum by (workflow_key, stage, error_class) (increase(feed_errors_total{workflow_key=~\"$workflow_key\"}[$__interval])) or on (workflow_key, stage, error_class) ((label_replace(label_replace(0 * feed_config_enabled{workflow_key=~\"$workflow_key\"}, \"stage\", \"none\", \"workflow_key\", \".*\"), \"error_class\", \"none\", \"workflow_key\", \".*\")) unless on (workflow_key) sum by (workflow_key, stage, error_class) (increase(feed_errors_total{workflow_key=~\"$workflow_key\"}[$__interval])))",
           "legendFormat": "{{workflow_key}} / {{stage}} / {{error_class}}"
         }
       ],
@@ -1246,7 +1246,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Transport attempts",
+      "title": "Transport attempts (Per Interval)",
       "id": 20,
       "datasource": {
         "type": "prometheus",
@@ -1267,7 +1267,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "sum by (workflow_key, transport, result) (increase(feed_transport_attempts_total{workflow_key=~\"$workflow_key\",result=\"success\"}[$__range])) or on (workflow_key, transport, result) -sum by (workflow_key, transport, result) (increase(feed_transport_attempts_total{workflow_key=~\"$workflow_key\",result!=\"success\"}[$__range])) or on (workflow_key, transport, result) ((label_replace(label_replace(0 * feed_config_enabled{workflow_key=~\"$workflow_key\"}, \"transport\", \"none\", \"workflow_key\", \".*\"), \"result\", \"none\", \"workflow_key\", \".*\")) unless on (workflow_key) sum by (workflow_key, transport, result) (increase(feed_transport_attempts_total{workflow_key=~\"$workflow_key\"}[$__range])))",
+          "expr": "sum by (workflow_key, transport, result) (increase(feed_transport_attempts_total{workflow_key=~\"$workflow_key\",result=\"success\"}[$__interval])) or on (workflow_key, transport, result) -sum by (workflow_key, transport, result) (increase(feed_transport_attempts_total{workflow_key=~\"$workflow_key\",result!=\"success\"}[$__interval])) or on (workflow_key, transport, result) ((label_replace(label_replace(0 * feed_config_enabled{workflow_key=~\"$workflow_key\"}, \"transport\", \"none\", \"workflow_key\", \".*\"), \"result\", \"none\", \"workflow_key\", \".*\")) unless on (workflow_key) sum by (workflow_key, transport, result) (increase(feed_transport_attempts_total{workflow_key=~\"$workflow_key\"}[$__interval])))",
           "legendFormat": "{{workflow_key}} / {{transport}} / {{result}}"
         }
       ],
@@ -1298,7 +1298,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Article cache operations",
+      "title": "Article cache operations (Per Interval)",
       "id": 21,
       "datasource": {
         "type": "prometheus",
@@ -1319,7 +1319,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "sum by (workflow_key, operation, result) (increase(feed_cache_operations_total{workflow_key=~\"$workflow_key\"}[$__range]))",
+          "expr": "sum by (workflow_key, operation, result) (increase(feed_cache_operations_total{workflow_key=~\"$workflow_key\"}[$__interval]))",
           "legendFormat": "{{workflow_key}} / {{operation}} / {{result}}"
         }
       ],
@@ -1401,7 +1401,7 @@
     },
     {
       "type": "stat",
-      "title": "Telemetry Data Quality (24h)",
+      "title": "Telemetry Data Quality (Selected Period)",
       "id": 23,
       "datasource": {
         "type": "prometheus",
@@ -1422,7 +1422,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": false,
-          "expr": "sum by (workflow_key) (increase(feed_metrics_detail_parse_errors_total{workflow_key=~\"$workflow_key\"}[24h]))",
+          "expr": "sum by (workflow_key) (increase(feed_metrics_detail_parse_errors_total{workflow_key=~\"$workflow_key\"}[$__range]))",
           "instant": true,
           "legendFormat": "{{workflow_key}}"
         }
@@ -1675,7 +1675,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Backfill Attempts",
+      "title": "Backfill Attempts (Per Interval)",
       "id": 29,
       "datasource": {
         "type": "prometheus",
@@ -1696,7 +1696,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "sum by (workflow_key, result) (increase(feed_backfill_queue_attempts_total{workflow_key=~\"$workflow_key\",result=\"succeeded\"}[$__range])) or on (workflow_key, result) -sum by (workflow_key, result) (increase(feed_backfill_queue_attempts_total{workflow_key=~\"$workflow_key\",result=\"failed\"}[$__range]))",
+          "expr": "sum by (workflow_key, result) (increase(feed_backfill_queue_attempts_total{workflow_key=~\"$workflow_key\",result=\"succeeded\"}[$__interval])) or on (workflow_key, result) -sum by (workflow_key, result) (increase(feed_backfill_queue_attempts_total{workflow_key=~\"$workflow_key\",result=\"failed\"}[$__interval]))",
           "legendFormat": "{{workflow_key}} {{result}}"
         }
       ],
