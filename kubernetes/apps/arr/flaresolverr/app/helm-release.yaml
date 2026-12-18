@@ -19,7 +19,7 @@ spec:
   values:
     kubectlImage:
       repository: alpine/kubectl
-      tag: 1.37.4
+      tag: 1.38.0
     workload:
       restart:
         enabled: true
