@@ -396,7 +396,7 @@
           "refId": "A",
           "editorMode": "code",
           "range": true,
-          "expr": "((increase(feed_runs_total{workflow_key=~\"$workflow_key\",result=\"success\"}[$__range]) > bool 0) and on (workflow_key) (increase(feed_runs_total{workflow_key=~\"$workflow_key\",result=\"failure\"}[$__range]) == bool 0)) or on (workflow_key) (0 * feed_config_enabled{workflow_key=~\"$workflow_key\"})",
+          "expr": "feed_last_run_success{workflow_key=~\"$workflow_key\"}",
           "legendFormat": "{{workflow_key}}"
         }
       ],
