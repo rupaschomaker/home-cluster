@@ -87,6 +87,7 @@ spec:
               enabled: false
             src:
               enabled: true 
+              cacheCapacity: 50Gi
               trigger:
                 schedule: 17 15 * * *
       backups:
