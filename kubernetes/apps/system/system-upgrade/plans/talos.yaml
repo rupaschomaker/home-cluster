@@ -6,7 +6,10 @@ metadata:
 spec:
   talos:
     # renovate: datasource=docker depName=ghcr.io/siderolabs/installer
-    version: v1.14.7
+    version: v1.15.0
+  talosctl:
+    image:
+      tag: v1.15.0
 
   policy:
     debug: true          # Optional, verbose logging
