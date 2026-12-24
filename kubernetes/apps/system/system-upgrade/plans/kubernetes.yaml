@@ -7,3 +7,6 @@ spec:
   kubernetes:
     # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
     version: v1.38.0
+  talosctl:
+    image:
+      tag: v1.15.0
