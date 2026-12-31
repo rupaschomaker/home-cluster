@@ -10,7 +10,7 @@ spec:
   chart:
     spec:
       chart: uptime-kuma
-      version: 16.3.0
+      version: 17.0.1
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -20,6 +20,25 @@ spec:
       requests:
         cpu: 1m
     TZ: America/Chicago
+    dependencies:
+      mariadb:
+        enabled: false
+    workload:
+      main:
+        podSpec:
+          containers:
+            main:
+              env:
+                UPTIME_KUMA_DB_TYPE: sqlite
+                UPTIME_KUMA_DB_HOSTNAME: ""
+                UPTIME_KUMA_DB_PORT: ""
+                UPTIME_KUMA_DB_NAME: ""
+                UPTIME_KUMA_DB_USERNAME: ""
+                UPTIME_KUMA_DB_PASSWORD: ""
+              probes:
+                startup:
+                  spec:
+                    failureThreshold: 720
     route:
       main:
         enabled: true
