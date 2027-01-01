@@ -5,6 +5,7 @@
     'github>trueforge-org/renovate-config',
   ],
   timezone: 'America/Chicago',
+  automerge: false,
   automergeSchedule: [
     '* 2-4 * * *',
   ],

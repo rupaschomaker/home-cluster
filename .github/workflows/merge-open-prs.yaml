@@ -1,0 +1,41 @@
+name: Merge Renovate Pull Requests
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+      timezone: "America/Chicago"
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: "Optional comma-separated labels to include (overrides type/minor,type/patch)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Merge matching Renovate pull requests
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_TAGS: ${{ inputs.tags }}
+        run: |
+          args=(--yes)
+          if [[ -n "$PR_TAGS" ]]; then
+            IFS=',' read -r -a tags <<< "$PR_TAGS"
+            for tag in "${tags[@]}"; do
+              tag="${tag#"${tag%%[![:space:]]*}"}"
+              tag="${tag%"${tag##*[![:space:]]}"}"
+              if [[ -n "$tag" ]]; then
+                args+=(--tag "$tag")
+              fi
+            done
+          fi
+          ./manual/merge-open-prs.sh "${args[@]}"
