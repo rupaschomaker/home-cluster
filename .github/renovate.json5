@@ -41,7 +41,9 @@
       matchPackageNames: [
         'oci.trueforge.org/containerforge/qbittorrent',
       ],
-      allowedVersions: '5.3.1',
+      labels: [
+        'type/major',
+      ],
       automerge: false,
       dependencyDashboardApproval: false,
     },
