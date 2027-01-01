@@ -10,6 +10,11 @@ on:
         description: "Optional comma-separated labels to include (overrides type/minor,type/patch)"
         required: false
         type: string
+      dry_run:
+        description: "Preview matching pull requests without merging"
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -26,8 +31,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_TAGS: ${{ inputs.tags }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          args=(--yes)
+          args=()
           if [[ -n "$PR_TAGS" ]]; then
             IFS=',' read -r -a tags <<< "$PR_TAGS"
             for tag in "${tags[@]}"; do
@@ -37,5 +43,8 @@ jobs:
                 args+=(--tag "$tag")
               fi
             done
+          fi
+          if [[ "$DRY_RUN" != "true" ]]; then
+            args+=(--yes)
           fi
           ./manual/merge-open-prs.sh "${args[@]}"
