@@ -42,7 +42,7 @@
         'oci.trueforge.org/containerforge/qbittorrent',
       ],
       labels: [
-        'type/major',
+        'no-automerge',
       ],
       automerge: false,
       dependencyDashboardApproval: false,

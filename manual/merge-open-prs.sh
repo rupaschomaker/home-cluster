@@ -5,7 +5,7 @@ set -euo pipefail
 repository=""
 confirm=false
 include_tags=("type/minor" "type/patch")
-exclude_tags=("type/major")
+exclude_tags=("no-automerge")
 custom_tags=false
 custom_exclude_tags=false
 
@@ -14,7 +14,7 @@ usage() {
 Usage: merge-open-prs.sh [--repo OWNER/REPO] [--tag LABEL ...] [--exclude-tag LABEL ...] [--yes]
 
 List open pull requests authored by renovate[bot] with any included label and no excluded labels.
-By default, include type/minor or type/patch and exclude type/major.
+By default, include type/minor or type/patch and exclude no-automerge.
 Pass --yes to squash-merge every listed pull request and delete its branch; without it, the script is a dry run.
 
 Options:
